@@ -1,0 +1,2932 @@
+{
+  "schema_version": 1,
+  "note": "算子目录（唯一事实源，C-25/ADR-0008 之外的另一个契约：见 OPERATOR-CATALOG.md）。非元 op 的输出 = 算法输出 + 每个矩阵的 _rows/_cols + 固定最后一个 diagnostics；由 tools/check_op_catalog.py 强制。",
+  "backends": [
+    "pocketfft",
+    "fftw"
+  ],
+  "ops": [
+    {
+      "op_id": "spectrum.bode",
+      "title": "伯德图（幅值 dB + 相位 度）",
+      "impl": "m2c::bode_plot",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-001"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "freq",
+          "type": "f64_vec",
+          "unit": "Hz",
+          "shape_class": "derived",
+          "axes": [
+            "frequency"
+          ]
+        },
+        {
+          "name": "mag_db",
+          "type": "f64_vec",
+          "unit": "dB",
+          "shape_class": "derived",
+          "axes": [
+            "frequency"
+          ]
+        },
+        {
+          "name": "phase_deg",
+          "type": "f64_vec",
+          "unit": "deg",
+          "shape_class": "derived",
+          "axes": [
+            "frequency"
+          ]
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T1",
+          "fftw": "T1"
+        },
+        "quality": "TOLERATED",
+        "evidence": "golden:bode__sine50_o0",
+        "note": "相位按幅值掩码 + mod 2pi 比较（近零幅值处病态）"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 300,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "单次 FFT 不可中断，7.68M 点约 300 ms"
+      ],
+      "golden": [
+        "bode__sine50_o0",
+        "bode__sine50_o1",
+        "bode__sine50_o2"
+      ]
+    },
+    {
+      "op_id": "spectrum.envelope",
+      "title": "包络谱",
+      "impl": "m2c::plotenvelope_f",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-001"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "freq",
+          "type": "f64_vec",
+          "unit": "Hz",
+          "shape_class": "derived",
+          "axes": [
+            "frequency"
+          ]
+        },
+        {
+          "name": "mag",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "derived",
+          "axes": [
+            "frequency"
+          ]
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T1",
+          "fftw": "T1"
+        },
+        "quality": "TOLERATED",
+        "evidence": "golden:envelope__am_o0",
+        "note": "hilbert 的 DC/Nyquist 处理易错"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 250,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "单次 FFT 不可中断"
+      ],
+      "golden": [
+        "envelope__am_o0",
+        "envelope__am_o1"
+      ]
+    },
+    {
+      "op_id": "spectrum.order.fixed",
+      "title": "阶次谱（定转速）",
+      "impl": "m2c::jcp",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-001"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        },
+        {
+          "name": "rpm",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "doc": "转速，单位 rev/min"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "orders",
+          "type": "f64_vec",
+          "unit": "order",
+          "shape_class": "derived"
+        },
+        {
+          "name": "amp",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "derived"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T1",
+          "fftw": "T1"
+        },
+        "quality": "TOLERATED",
+        "evidence": "golden:jcp__sine50_o0",
+        "note": "不归一化，abs(fft) 原样，按转频换算阶次"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 250,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "单次 FFT 不可中断"
+      ],
+      "golden": [
+        "jcp__sine50_o0",
+        "jcp__sine50_o1"
+      ]
+    },
+    {
+      "op_id": "spectrum.order.variable",
+      "title": "阶次谱（变转速，角度域重采样）",
+      "impl": "m2c::jcp_v",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-003"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        },
+        {
+          "name": "speed",
+          "type": "f64_vec",
+          "required": true,
+          "doc": "转速序列，单位 rev/min"
+        },
+        {
+          "name": "fs_speed",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "doc": "转速采样率 Hz"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "freq",
+          "type": "f64_vec",
+          "unit": "order",
+          "shape_class": "derived",
+          "doc": "阶次轴（不是 Hz）：`fs_r = 256` 是每转角度采样点数，FFT 的 bin 频率单位是「每转周期数」= 阶次；见 `jcp_v.m:12` 与 `matlab2cpp/algo/angle_domain.cpp:96-106`"
+        },
+        {
+          "name": "amp",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "derived"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T1",
+          "fftw": "T1"
+        },
+        "quality": "TOLERATED",
+        "evidence": "golden:jcp_v__varspeed_o0",
+        "note": "转速必须单调递增；cumtrapz 积分转角"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 400,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "转速非单调时拒绝（INVALID_VALUE，报第一个违反点）"
+      ],
+      "golden": [
+        "jcp_v__varspeed_o0",
+        "jcp_v__varspeed_o1"
+      ]
+    },
+    {
+      "op_id": "timefreq.waterfall",
+      "title": "瀑布图（STFT）",
+      "impl": "m2c::waterfall_plot",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-002"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        },
+        {
+          "name": "select_fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "doc": "要单独取出的频率切片 Hz"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "t",
+          "type": "f64_vec",
+          "unit": "s",
+          "shape_class": "derived"
+        },
+        {
+          "name": "f",
+          "type": "f64_vec",
+          "unit": "Hz",
+          "shape_class": "derived"
+        },
+        {
+          "name": "amp",
+          "type": "f64_mat",
+          "unit": "g",
+          "shape_class": "derived"
+        },
+        {
+          "name": "amp_rows",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际行数（数据依赖时必须回填）"
+        },
+        {
+          "name": "amp_cols",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际列数"
+        },
+        {
+          "name": "amp_at_fs",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "derived"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T1",
+          "fftw": "T1"
+        },
+        "quality": "TOLERATED",
+        "evidence": "golden:waterfall__tone2_o0",
+        "note": "nfft=4090（非 2 的幂）；10*log10"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 900,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "输出 386 MB 量级（N=7.68M），必须先经 engine.plan 估内存"
+      ],
+      "golden": [
+        "waterfall__tone2_o0",
+        "waterfall__tone2_o1",
+        "waterfall__tone2_o2",
+        "waterfall__tone2_o3"
+      ]
+    },
+    {
+      "op_id": "timefreq.order_rpm",
+      "title": "阶次-转速谱密度（定转速族）",
+      "impl": "m2c::jczsp",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-002"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        },
+        {
+          "name": "rpm",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "doc": "转速，单位 rev/min"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "rpm_x",
+          "type": "f64_vec",
+          "unit": "rpm",
+          "shape_class": "derived",
+          "axes": [
+            "rpm"
+          ]
+        },
+        {
+          "name": "orders_y",
+          "type": "f64_vec",
+          "unit": "order",
+          "shape_class": "derived",
+          "axes": [
+            "order"
+          ]
+        },
+        {
+          "name": "mag",
+          "type": "f64_mat",
+          "unit": "g",
+          "shape_class": "derived",
+          "axes": [
+            "rpm",
+            "order"
+          ]
+        },
+        {
+          "name": "mag_rows",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际行数（数据依赖时必须回填）"
+        },
+        {
+          "name": "mag_cols",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际列数"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T1",
+          "fftw": "T1"
+        },
+        "quality": "TOLERATED",
+        "evidence": "golden:jczsp__tone2_o0",
+        "note": "hamming(1024)、20*log10(+eps)"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 500,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "未测上限（S3 实测后填 max_samples）；超大规模先经 engine.plan 估内存"
+      ],
+      "golden": [
+        "jczsp__tone2_o0",
+        "jczsp__tone2_o1",
+        "jczsp__tone2_o2"
+      ]
+    },
+    {
+      "op_id": "timefreq.order_rpm.variable",
+      "title": "阶次-转速谱密度（变转速）",
+      "impl": "m2c::jczsp_v",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-003"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        },
+        {
+          "name": "speed",
+          "type": "f64_vec",
+          "required": true,
+          "doc": "转速序列，单位 rev/min"
+        },
+        {
+          "name": "fs_speed",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "doc": "转速采样率 Hz"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x",
+          "type": "f64_vec",
+          "unit_unknown": true,
+          "unit_note": "R10：该族 x/y 是轴值数组还是其它量，目录与 P4 设计都未写清，S1 前向 P4 确认",
+          "shape_class": "derived"
+        },
+        {
+          "name": "y",
+          "type": "f64_vec",
+          "unit_unknown": true,
+          "unit_note": "同上",
+          "shape_class": "derived"
+        },
+        {
+          "name": "z",
+          "type": "f64_mat",
+          "unit_unknown": true,
+          "unit_note": "矩阵值量纲未定（同 R10）",
+          "shape_class": "derived"
+        },
+        {
+          "name": "z_rows",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际行数（数据依赖时必须回填）"
+        },
+        {
+          "name": "z_cols",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际列数"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T1",
+          "fftw": "T1"
+        },
+        "quality": "TOLERATED",
+        "evidence": "golden:jczsp_v__varspeed_o0",
+        "note": "帧循环的 break 会让帧数少 1（照抄）"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 800,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "转速非单调时拒绝"
+      ],
+      "golden": [
+        "jczsp_v__varspeed_o0",
+        "jczsp_v__varspeed_o1",
+        "jczsp_v__varspeed_o2"
+      ]
+    },
+    {
+      "op_id": "timefreq.freq_rpm",
+      "title": "频率-转速谱密度",
+      "impl": "m2c::plzsp",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-002"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        },
+        {
+          "name": "rpm",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "doc": "转速，单位 rev/min"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "rpm_x",
+          "type": "f64_vec",
+          "unit": "rpm",
+          "shape_class": "derived",
+          "axes": [
+            "rpm"
+          ]
+        },
+        {
+          "name": "freq_y",
+          "type": "f64_vec",
+          "unit": "Hz",
+          "shape_class": "derived",
+          "axes": [
+            "frequency"
+          ]
+        },
+        {
+          "name": "mag",
+          "type": "f64_mat",
+          "unit": "g",
+          "shape_class": "derived",
+          "axes": [
+            "rpm",
+            "frequency"
+          ]
+        },
+        {
+          "name": "mag_rows",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际行数（数据依赖时必须回填）"
+        },
+        {
+          "name": "mag_cols",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际列数"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T1",
+          "fftw": "T1"
+        },
+        "quality": "TOLERATED",
+        "evidence": "golden:plzsp__tone2_o0",
+        "note": "与 jczsp 同窗同归一化"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 500,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "未测上限（S3 实测后填 max_samples）；超大规模先经 engine.plan 估内存"
+      ],
+      "golden": [
+        "plzsp__tone2_o0",
+        "plzsp__tone2_o1",
+        "plzsp__tone2_o2"
+      ]
+    },
+    {
+      "op_id": "timefreq.freq_rpm.variable",
+      "title": "频率-转速谱密度（变转速）",
+      "impl": "m2c::plzsp_v",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-003"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        },
+        {
+          "name": "speed",
+          "type": "f64_vec",
+          "required": true,
+          "doc": "转速序列，单位 rev/min"
+        },
+        {
+          "name": "fs_speed",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "doc": "转速采样率 Hz"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x",
+          "type": "f64_vec",
+          "unit_unknown": true,
+          "unit_note": "R10：同上",
+          "shape_class": "derived"
+        },
+        {
+          "name": "y",
+          "type": "f64_vec",
+          "unit_unknown": true,
+          "unit_note": "同上",
+          "shape_class": "derived"
+        },
+        {
+          "name": "z",
+          "type": "f64_mat",
+          "unit_unknown": true,
+          "unit_note": "矩阵值量纲未定（同 R10）",
+          "shape_class": "derived"
+        },
+        {
+          "name": "z_rows",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际行数（数据依赖时必须回填）"
+        },
+        {
+          "name": "z_cols",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际列数"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T1",
+          "fftw": "T1"
+        },
+        "quality": "TOLERATED",
+        "evidence": "golden:plzsp_v__varspeed_o0",
+        "note": "不走角度域，走 spectrogram + 转速插值"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 700,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "转速非单调时拒绝"
+      ],
+      "golden": [
+        "plzsp_v__varspeed_o0",
+        "plzsp_v__varspeed_o1",
+        "plzsp_v__varspeed_o2"
+      ]
+    },
+    {
+      "op_id": "timefreq.freq_time",
+      "title": "频率-时间谱密度",
+      "impl": "m2c::fre_time",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-002"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "f",
+          "type": "f64_vec",
+          "unit": "Hz",
+          "shape_class": "derived",
+          "axes": [
+            "frequency"
+          ]
+        },
+        {
+          "name": "t",
+          "type": "f64_vec",
+          "unit": "s",
+          "shape_class": "derived",
+          "axes": [
+            "uniform_time"
+          ]
+        },
+        {
+          "name": "s",
+          "type": "f64_mat",
+          "unit_unknown": true,
+          "unit_note": "矩阵值量纲未在目录声明（幅值 g 还是功率谱密度 g²/Hz），名字 s 说明不了",
+          "shape_class": "derived",
+          "axes": [
+            "frequency",
+            "uniform_time"
+          ]
+        },
+        {
+          "name": "s_rows",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际行数（数据依赖时必须回填）"
+        },
+        {
+          "name": "s_cols",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际列数"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T1",
+          "fftw": "T1"
+        },
+        "quality": "TOLERATED",
+        "evidence": "golden:fretime__tone2_o0",
+        "note": "输出 S 转置；10*log10"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 600,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "未测上限（S3 实测后填 max_samples）；超大规模先经 engine.plan 估内存"
+      ],
+      "golden": [
+        "fretime__tone2_o0",
+        "fretime__tone2_o1",
+        "fretime__tone2_o2"
+      ]
+    },
+    {
+      "op_id": "plot.polar",
+      "title": "极坐标图",
+      "impl": "m2c::polar_plot",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-001"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "phases",
+          "type": "f64_vec",
+          "unit": "deg",
+          "shape_class": "derived",
+          "axes": [
+            "angle"
+          ]
+        },
+        {
+          "name": "f_r",
+          "type": "f64_vec",
+          "unit_unknown": true,
+          "unit_note": "极坐标半径的物理含义未在目录声明（幅值？还是其它量）；不能按名字猜成 g",
+          "shape_class": "derived",
+          "axes": [
+            "none"
+          ]
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T1",
+          "fftw": "T1"
+        },
+        "quality": "TOLERATED",
+        "evidence": "golden:polar__sine20_o0",
+        "note": "近零幅值处相位病态，按 T2 比较该输出"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 200,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "未测上限（S3 实测后填 max_samples）；超大规模先经 engine.plan 估内存"
+      ],
+      "golden": [
+        "polar__sine20_o0",
+        "polar__sine20_o1"
+      ]
+    },
+    {
+      "op_id": "plot.orbit",
+      "title": "轴心轨迹",
+      "impl": "m2c::orbit_plot",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-001"
+      ],
+      "params": [
+        {
+          "name": "x",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "y",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        }
+      ],
+      "outputs": [
+        {
+          "name": "xo",
+          "type": "f64_vec",
+          "unit_unknown": true,
+          "unit_note": "轴心轨迹的位移量纲未在目录/设计中确定（µm 还是 mm）；旧系统按 µm 显示但没有契约依据",
+          "shape_class": "static",
+          "axes": [
+            "none"
+          ]
+        },
+        {
+          "name": "yo",
+          "type": "f64_vec",
+          "unit_unknown": true,
+          "unit_note": "同上（与 xo 必须同量纲，否则轨迹会变形）",
+          "shape_class": "static",
+          "axes": [
+            "none"
+          ]
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": "T0",
+        "quality": "EXACT",
+        "evidence": "golden:orbit__sine20_o0",
+        "note": "原样返回，位级一致"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 1,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "none"
+        ]
+      },
+      "limits": [
+        "未测上限（S3 实测后填 max_samples）；超大规模先经 engine.plan 估内存"
+      ],
+      "golden": [
+        "orbit__sine20_o0",
+        "orbit__sine20_o1"
+      ]
+    },
+    {
+      "op_id": "order.track",
+      "title": "阶次追踪",
+      "impl": "m2c::order_track",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-003"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        },
+        {
+          "name": "speed",
+          "type": "f64_vec",
+          "required": true,
+          "doc": "转速序列，单位 rev/min"
+        },
+        {
+          "name": "fs_speed",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "doc": "转速采样率 Hz"
+        },
+        {
+          "name": "o_target",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "doc": "目标阶次"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "t_vib",
+          "type": "f64_vec",
+          "unit": "s",
+          "shape_class": "derived"
+        },
+        {
+          "name": "x",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "derived"
+        },
+        {
+          "name": "t_theta",
+          "type": "f64_vec",
+          "unit": "s",
+          "shape_class": "derived"
+        },
+        {
+          "name": "x_theta",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "derived"
+        },
+        {
+          "name": "rpm_new",
+          "type": "f64_vec",
+          "unit": "rpm",
+          "shape_class": "derived"
+        },
+        {
+          "name": "rpm_track",
+          "type": "f64_vec",
+          "unit": "rpm",
+          "shape_class": "derived"
+        },
+        {
+          "name": "amp_track",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "derived"
+        },
+        {
+          "name": "angle_y",
+          "type": "f64_vec",
+          "unit": "deg",
+          "shape_class": "derived"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T1",
+          "fftw": "T1"
+        },
+        "quality": "TOLERATED",
+        "evidence": "golden:ordertrack__varspeed_o0",
+        "note": "帧数少 1 的边界行为照抄"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 400,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "转速非单调时拒绝"
+      ],
+      "golden": [
+        "ordertrack__varspeed_o0",
+        "ordertrack__varspeed_o1"
+      ]
+    },
+    {
+      "op_id": "filter.morphology",
+      "title": "迭代数学形态学降噪",
+      "impl": "m2c::iterative_morphological",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-005"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        },
+        {
+          "name": "se_length",
+          "type": "f64",
+          "required": true,
+          "ge": 1,
+          "doc": "结构元素长度（点数）"
+        },
+        {
+          "name": "num_iterations",
+          "type": "f64",
+          "required": true,
+          "ge": 1,
+          "doc": "迭代次数"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "t",
+          "type": "f64_vec",
+          "unit": "s",
+          "shape_class": "derived"
+        },
+        {
+          "name": "denoised",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "static"
+        },
+        {
+          "name": "x_fs",
+          "type": "f64_vec",
+          "unit": "Hz",
+          "shape_class": "derived"
+        },
+        {
+          "name": "x_fr",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "derived"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T0",
+          "fftw": "T0"
+        },
+        "quality": "EXACT",
+        "evidence": "golden:morph__tone2_o0",
+        "note": "纯比较运算；movmin/movmax 端点 shrink"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 1,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "未测上限（S3 实测后填 max_samples）；超大规模先经 engine.plan 估内存"
+      ],
+      "golden": [
+        "morph__tone2_o0",
+        "morph__tone2_o1",
+        "morph__tone2_o2",
+        "morph__tone2_o3"
+      ]
+    },
+    {
+      "op_id": "display.lttb",
+      "title": "LTTB 降采样（显示用）",
+      "impl": "m2c::lttb_process",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-005"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "threshold",
+          "type": "f64",
+          "required": true,
+          "ge": 3,
+          "doc": "目标点数"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "t",
+          "type": "f64_vec",
+          "unit": "s",
+          "shape_class": "derived"
+        },
+        {
+          "name": "d",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "derived"
+        },
+        {
+          "name": "t_sampled",
+          "type": "f64_vec",
+          "unit": "s",
+          "shape_class": "static"
+        },
+        {
+          "name": "sampled",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "static"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": "T0",
+        "quality": "EXACT",
+        "evidence": "golden:lttb__tone2_o0",
+        "note": "T0 需对抗性证据（面积接近的候选），S3 补齐"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 1,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "none"
+        ]
+      },
+      "limits": [
+        "T0 仅在已覆盖输入上成立；面积接近时选中点可能因舍入翻转（S3 补对抗性用例）"
+      ],
+      "golden": [
+        "lttb__tone2_o0",
+        "lttb__tone2_o1",
+        "lttb__tone2_o2",
+        "lttb__tone2_o3"
+      ]
+    },
+    {
+      "op_id": "feature.analysis",
+      "title": "特征指标计算（35 项之一）",
+      "impl": "m2c::feature_analysis",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-006"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        },
+        {
+          "name": "l",
+          "type": "f64",
+          "required": true,
+          "ge": 2,
+          "doc": "分段长度（点数）"
+        },
+        {
+          "name": "feature_id",
+          "type": "f64",
+          "required": true,
+          "ge": 1,
+          "le": 35,
+          "doc": "特征编号 1..35，与 .m 一致"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "time_series",
+          "type": "f64_vec",
+          "unit": "s",
+          "shape_class": "derived"
+        },
+        {
+          "name": "feature",
+          "type": "f64_vec",
+          "unit_unknown": true,
+          "unit_note": "35 项特征量纲各异（Hz / g / 无量纲混在一个向量里），单个 unit 字段表达不了；逐项单位见 Feature.h / FeatureItems.ini",
+          "shape_class": "derived"
+        },
+        {
+          "name": "time_trends",
+          "type": "f64_vec",
+          "unit_unknown": true,
+          "unit_note": "趋势序列的量纲随特征项变化，同上",
+          "shape_class": "derived"
+        },
+        {
+          "name": "feature_trends",
+          "type": "f64_vec",
+          "unit_unknown": true,
+          "unit_note": "同上",
+          "shape_class": "derived"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T1",
+          "fftw": "T1"
+        },
+        "quality": "TOLERATED",
+        "evidence": "golden:feature11__noise_o1",
+        "note": "kurtosis 不减 3；var(x,1) 除 N；#35 用 var 默认"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 60,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "特征 36-40 未实现（实验性，默认不编入）"
+      ],
+      "golden": [
+        "feature11__noise_o1",
+        "feature35__noise_o1"
+      ]
+    },
+    {
+      "op_id": "decomp.emd.all",
+      "title": "经验模态分解（全部分量）",
+      "impl": "m2c::emd_all_imf",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-004"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "t",
+          "type": "f64_vec",
+          "unit": "s",
+          "shape_class": "derived"
+        },
+        {
+          "name": "imf",
+          "type": "f64_mat",
+          "unit": "g",
+          "shape_class": "data_dependent"
+        },
+        {
+          "name": "imf_rows",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际行数（数据依赖时必须回填）"
+        },
+        {
+          "name": "imf_cols",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际列数"
+        },
+        {
+          "name": "freq",
+          "type": "f64_mat",
+          "unit": "Hz",
+          "shape_class": "data_dependent"
+        },
+        {
+          "name": "freq_rows",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际行数（数据依赖时必须回填）"
+        },
+        {
+          "name": "freq_cols",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际列数"
+        },
+        {
+          "name": "mag",
+          "type": "f64_mat",
+          "unit": "g",
+          "shape_class": "data_dependent"
+        },
+        {
+          "name": "mag_rows",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际行数（数据依赖时必须回填）"
+        },
+        {
+          "name": "mag_cols",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际列数"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T2",
+          "fftw": "T2"
+        },
+        "quality": "DEGRADED",
+        "evidence": "golden:emd_all__real12k_o0",
+        "note": "层数可能与 MATLAB 差 1；含平台/突变信号差异可达 2 层以上"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 2000000,
+        "cost_hint_ms": 8000,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "emdWaveExtension 边界延拓不可复现（MathWorks 内部函数）",
+        "plateau 夹具层数 3->1，判 FAIL（已批准豁免：emd_all__plateau_o1/o3）"
+      ],
+      "golden": [
+        "emd_all__tone2_o1",
+        "emd_all__real12k_o1",
+        "emd_all__plateau_o1"
+      ]
+    },
+    {
+      "op_id": "decomp.emd.selected",
+      "title": "经验模态分解（指定层）",
+      "impl": "m2c::emd_selected_imf",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-004"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        },
+        {
+          "name": "imf_index",
+          "type": "f64",
+          "required": true,
+          "ge": 1,
+          "doc": "第几层 IMF（1 起）"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "t",
+          "type": "f64_vec",
+          "unit": "s",
+          "shape_class": "derived"
+        },
+        {
+          "name": "imf",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "data_dependent"
+        },
+        {
+          "name": "x_fs",
+          "type": "f64_vec",
+          "unit": "Hz",
+          "shape_class": "derived"
+        },
+        {
+          "name": "x_fr",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "derived"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T2",
+          "fftw": "T2"
+        },
+        "quality": "DEGRADED",
+        "evidence": "golden:emd_selected__tone2_o0",
+        "note": "层数越界时必须报实际层数；选中层的相关系数按 C1 判（与 emd_all 同一把尺子）"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 2000000,
+        "cost_hint_ms": 8000,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "选中层与 MATLAB 的相关性受层数差影响（实测 corr 0.9967 → C1/DEGRADED）；emdWaveExtension 边界延拓不可复现（MathWorks 内部函数）"
+      ],
+      "golden": [
+        "emd_selected__tone2_o0",
+        "emd_selected__tone2_o1"
+      ]
+    },
+    {
+      "op_id": "decomp.eemd.all",
+      "title": "集合经验模态分解（全部分量）",
+      "impl": "m2c::eemd_all_imf",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-004"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        },
+        {
+          "name": "nstd",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "doc": "噪声幅度比"
+        },
+        {
+          "name": "nr",
+          "type": "f64",
+          "required": true,
+          "ge": 1,
+          "doc": "实现次数"
+        },
+        {
+          "name": "max_iter",
+          "type": "f64",
+          "required": true,
+          "ge": 1,
+          "doc": "每次 EMD 的筛分上限"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "t",
+          "type": "f64_vec",
+          "unit": "s",
+          "shape_class": "derived"
+        },
+        {
+          "name": "imf",
+          "type": "f64_mat",
+          "unit": "g",
+          "shape_class": "data_dependent"
+        },
+        {
+          "name": "imf_rows",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际行数（数据依赖时必须回填）"
+        },
+        {
+          "name": "imf_cols",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际列数"
+        },
+        {
+          "name": "freq",
+          "type": "f64_mat",
+          "unit": "Hz",
+          "shape_class": "data_dependent"
+        },
+        {
+          "name": "freq_rows",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际行数（数据依赖时必须回填）"
+        },
+        {
+          "name": "freq_cols",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际列数"
+        },
+        {
+          "name": "mag",
+          "type": "f64_mat",
+          "unit": "g",
+          "shape_class": "data_dependent"
+        },
+        {
+          "name": "mag_rows",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际行数（数据依赖时必须回填）"
+        },
+        {
+          "name": "mag_cols",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际列数"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "C4",
+          "fftw": "C4"
+        },
+        "quality": "EXPERIMENTAL",
+        "evidence": "golden:eemd_all__tone2_o0",
+        "note": "前两层由噪声主导；本实现固定种子，故自身可复现"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 2000000,
+        "cost_hint_ms": 5000,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "与 MATLAB 不可逐点比较（eemd.m 用无种子 randn）；只能判结构不变量（C4）"
+      ],
+      "golden": [
+        "eemd_all__tone2_o0",
+        "eemd_all__tone2_o1"
+      ]
+    },
+    {
+      "op_id": "decomp.eemd.selected",
+      "title": "集合经验模态分解（指定层）",
+      "impl": "m2c::eemd_selected_imf",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-004"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        },
+        {
+          "name": "imf_index",
+          "type": "f64",
+          "required": true,
+          "ge": 1
+        },
+        {
+          "name": "nstd",
+          "type": "f64",
+          "required": true,
+          "gt": 0
+        },
+        {
+          "name": "nr",
+          "type": "f64",
+          "required": true,
+          "ge": 1
+        },
+        {
+          "name": "max_iter",
+          "type": "f64",
+          "required": true,
+          "ge": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "t",
+          "type": "f64_vec",
+          "unit": "s",
+          "shape_class": "derived"
+        },
+        {
+          "name": "imf",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "data_dependent"
+        },
+        {
+          "name": "x_fs",
+          "type": "f64_vec",
+          "unit": "Hz",
+          "shape_class": "derived"
+        },
+        {
+          "name": "x_fr",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "derived"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "C4",
+          "fftw": "C4"
+        },
+        "quality": "EXPERIMENTAL",
+        "evidence": "golden:eemd_selected__tone2_o0",
+        "note": "同 all 变体；选中层由噪声主导，只判长度与能量不变量（C4）"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 2000000,
+        "cost_hint_ms": 5000,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [
+        "与 MATLAB 不可逐点比较（eemd.m 用无种子 randn）；选中层的逐点相关无意义（实测 corr 0.02），只能判结构不变量（C4）"
+      ],
+      "golden": [
+        "eemd_selected__tone2_o0",
+        "eemd_selected__tone2_o1"
+      ]
+    },
+    {
+      "op_id": "decomp.vmd.all",
+      "title": "变分模态分解（全部分量）",
+      "impl": "m2c::vmd_all_imf",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-004"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        },
+        {
+          "name": "alpha",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "doc": "带宽约束强度"
+        },
+        {
+          "name": "k",
+          "type": "f64",
+          "required": true,
+          "ge": 1,
+          "le": 16,
+          "doc": "模态数"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "t",
+          "type": "f64_vec",
+          "unit": "s",
+          "shape_class": "derived"
+        },
+        {
+          "name": "imf",
+          "type": "f64_mat",
+          "unit": "g",
+          "shape_class": "derived"
+        },
+        {
+          "name": "imf_rows",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际行数（数据依赖时必须回填）"
+        },
+        {
+          "name": "imf_cols",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际列数"
+        },
+        {
+          "name": "freq",
+          "type": "f64_mat",
+          "unit": "Hz",
+          "shape_class": "derived"
+        },
+        {
+          "name": "freq_rows",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际行数（数据依赖时必须回填）"
+        },
+        {
+          "name": "freq_cols",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际列数"
+        },
+        {
+          "name": "mag",
+          "type": "f64_mat",
+          "unit": "g",
+          "shape_class": "derived"
+        },
+        {
+          "name": "mag_rows",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际行数（数据依赖时必须回填）"
+        },
+        {
+          "name": "mag_cols",
+          "type": "f64",
+          "unit": "",
+          "doc": "实际列数"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T2",
+          "fftw": "T2"
+        },
+        "quality": "TOLERATED",
+        "evidence": "golden:vmd_all__tone2_o0",
+        "note": "镜像延拓 T 必须偶数；KxT 不转置"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 2000000,
+        "cost_hint_ms": 1600,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [],
+      "golden": [
+        "vmd_all__tone2_o0",
+        "vmd_all__tone2_o1",
+        "vmd_all__tone2_o2",
+        "vmd_all__tone2_o3"
+      ]
+    },
+    {
+      "op_id": "decomp.vmd.selected",
+      "title": "变分模态分解（指定层）",
+      "impl": "m2c::vmd_selected_imf",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-004"
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 16
+        },
+        {
+          "name": "fs",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "finite": true
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": false,
+          "default": 0,
+          "doc": "0 表示取 data 长度"
+        },
+        {
+          "name": "imf_index",
+          "type": "f64",
+          "required": true,
+          "ge": 1
+        },
+        {
+          "name": "alpha",
+          "type": "f64",
+          "required": true,
+          "gt": 0
+        },
+        {
+          "name": "k",
+          "type": "f64",
+          "required": true,
+          "ge": 1,
+          "le": 16
+        }
+      ],
+      "outputs": [
+        {
+          "name": "t",
+          "type": "f64_vec",
+          "unit": "s",
+          "shape_class": "derived"
+        },
+        {
+          "name": "imf",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "derived"
+        },
+        {
+          "name": "x_fs",
+          "type": "f64_vec",
+          "unit": "Hz",
+          "shape_class": "derived"
+        },
+        {
+          "name": "x_fr",
+          "type": "f64_vec",
+          "unit": "g",
+          "shape_class": "derived"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": {
+          "pocketfft": "T2",
+          "fftw": "T2"
+        },
+        "quality": "TOLERATED",
+        "evidence": "golden:vmd_selected__tone2_o1",
+        "note": "镜像延拓 T 必须偶数；KxT 不转置；选中层 rel 4.6e-12（T2 PASS）"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 2000000,
+        "cost_hint_ms": 1600,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "pocketfft",
+          "fftw"
+        ]
+      },
+      "limits": [],
+      "golden": [
+        "vmd_selected__tone2_o0",
+        "vmd_selected__tone2_o1"
+      ]
+    },
+    {
+      "op_id": "gear.fixed",
+      "title": "定轴齿轮特征频率",
+      "impl": "m2c::gear_fixed",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-007"
+      ],
+      "params": [
+        {
+          "name": "r1",
+          "type": "f64",
+          "required": true,
+          "gt": 0
+        },
+        {
+          "name": "z1",
+          "type": "f64",
+          "required": true,
+          "ge": 1
+        },
+        {
+          "name": "z2",
+          "type": "f64",
+          "required": true,
+          "ge": 1
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "doc": "转速 rev/min"
+        },
+        {
+          "name": "d",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "doc": "滚动体直径 mm"
+        },
+        {
+          "name": "dd",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "doc": "节圆直径 mm"
+        },
+        {
+          "name": "angle",
+          "type": "f64",
+          "required": true,
+          "ge": 0,
+          "le": 90,
+          "doc": "接触角"
+        },
+        {
+          "name": "angle_unit",
+          "type": "utf8",
+          "required": true,
+          "doc": "\"deg\"（默认，物理正确）或 \"rad\"（复刻原 bug）"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "k",
+          "type": "f64",
+          "unit": "",
+          "shape_class": "static"
+        },
+        {
+          "name": "r2",
+          "type": "f64",
+          "unit": "",
+          "shape_class": "static"
+        },
+        {
+          "name": "fm",
+          "type": "f64",
+          "unit": "Hz",
+          "shape_class": "static"
+        },
+        {
+          "name": "bpfo",
+          "type": "f64",
+          "unit": "Hz",
+          "shape_class": "static"
+        },
+        {
+          "name": "bpfi",
+          "type": "f64",
+          "unit": "Hz",
+          "shape_class": "static"
+        },
+        {
+          "name": "bfs",
+          "type": "f64",
+          "unit": "Hz",
+          "shape_class": "static"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": "T1",
+        "quality": "TOLERATED",
+        "evidence": "golden:gear_fixed__a0_o0",
+        "note": "默认按度；与原程序输出不同（原程序把度当弧度）"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 1,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "none"
+        ]
+      },
+      "limits": [
+        "默认 angle_unit=deg，与原程序历史输出不一致（已批准，见设计 §15 第 3 项）"
+      ],
+      "golden": [
+        "gear_fixed__a0_o0",
+        "gear_fixed__a0_o1"
+      ]
+    },
+    {
+      "op_id": "gear.planet",
+      "title": "行星齿轮特征频率",
+      "impl": "m2c::gear_planet",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-007"
+      ],
+      "params": [
+        {
+          "name": "r1",
+          "type": "f64",
+          "required": true,
+          "gt": 0
+        },
+        {
+          "name": "zr",
+          "type": "f64",
+          "required": true,
+          "ge": 1
+        },
+        {
+          "name": "zs",
+          "type": "f64",
+          "required": true,
+          "ge": 1
+        },
+        {
+          "name": "zp",
+          "type": "f64",
+          "required": true,
+          "ge": 1
+        },
+        {
+          "name": "i",
+          "type": "f64",
+          "required": true,
+          "gt": 0
+        },
+        {
+          "name": "n",
+          "type": "f64",
+          "required": true,
+          "gt": 0,
+          "doc": "转速 rev/min"
+        },
+        {
+          "name": "d",
+          "type": "f64",
+          "required": true,
+          "gt": 0
+        },
+        {
+          "name": "dd",
+          "type": "f64",
+          "required": true,
+          "gt": 0
+        },
+        {
+          "name": "angle",
+          "type": "f64",
+          "required": true,
+          "ge": 0,
+          "le": 90
+        },
+        {
+          "name": "angle_unit",
+          "type": "utf8",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "k",
+          "type": "f64",
+          "unit": "",
+          "shape_class": "static"
+        },
+        {
+          "name": "r2",
+          "type": "f64",
+          "unit": "",
+          "shape_class": "static"
+        },
+        {
+          "name": "fm",
+          "type": "f64",
+          "unit": "Hz",
+          "shape_class": "static"
+        },
+        {
+          "name": "f1",
+          "type": "f64",
+          "unit": "Hz",
+          "shape_class": "static"
+        },
+        {
+          "name": "f2",
+          "type": "f64",
+          "unit": "Hz",
+          "shape_class": "static"
+        },
+        {
+          "name": "f3",
+          "type": "f64",
+          "unit": "Hz",
+          "shape_class": "static"
+        },
+        {
+          "name": "bpfo",
+          "type": "f64",
+          "unit": "Hz",
+          "shape_class": "static"
+        },
+        {
+          "name": "bpfi",
+          "type": "f64",
+          "unit": "Hz",
+          "shape_class": "static"
+        },
+        {
+          "name": "bfs",
+          "type": "f64",
+          "unit": "Hz",
+          "shape_class": "static"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": "T1",
+        "quality": "TOLERATED",
+        "evidence": "golden:gear_planet__a0_o0",
+        "note": "同 gear.fixed；9 个输出"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 1,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "none"
+        ]
+      },
+      "limits": [
+        "默认 angle_unit=deg，与原程序历史输出不一致（已批准）"
+      ],
+      "golden": [
+        "gear_planet__a0_o0",
+        "gear_planet__a0_o1"
+      ]
+    },
+    {
+      "op_id": "trend.svm",
+      "title": "特征趋势外推（epsilon-SVR）",
+      "impl": "m2c::svm_trend",
+      "algorithm_version": "m2c-0.1.0",
+      "spec": [
+        "REQ-ANA-006"
+      ],
+      "params": [
+        {
+          "name": "feature",
+          "type": "f64_vec",
+          "required": true,
+          "min_len": 4,
+          "doc": "特征序列"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "t_sim2",
+          "type": "f64_vec",
+          "unit_unknown": true,
+          "unit_note": "SVM 趋势外推的输出量纲未定（等 P10 的预测口径）",
+          "shape_class": "derived"
+        },
+        {
+          "name": "diagnostics",
+          "type": "utf8",
+          "shape_class": "static",
+          "max_bytes": 8192,
+          "doc": "固定最后一个输出（§7.7.1）"
+        }
+      ],
+      "quality": {
+        "conformance": "T3",
+        "quality": "TOLERATED",
+        "evidence": "golden:feature11__noise_o2",
+        "note": "libsvm 版本差异 -> 只判趋势相关 >=0.9999"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 1000,
+        "cost_hint_basis": "estimate",
+        "fft_backends": [
+          "none"
+        ]
+      },
+      "limits": [
+        "libsvm 内部迭代不可插检查点，不可取消"
+      ],
+      "golden": [
+        "feature11__noise_o2"
+      ]
+    },
+    {
+      "op_id": "engine.catalog",
+      "title": "返回算子目录（UTF8 JSON）",
+      "impl": "(meta)",
+      "spec": [
+        "REQ-ANA-008"
+      ],
+      "params": [],
+      "outputs": [
+        {
+          "name": "catalog_json",
+          "type": "utf8",
+          "unit": "",
+          "shape_class": "static",
+          "max_bytes": 65536,
+          "doc": "目录原文，UTF8"
+        }
+      ],
+      "quality": {
+        "conformance": null,
+        "quality": null,
+        "evidence": "status:dva/ops/catalog.json#all",
+        "note": "元 op：不产生算法数值，不参与金样"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 1,
+        "cost_hint_basis": "estimate"
+      },
+      "limits": [],
+      "golden": []
+    },
+    {
+      "op_id": "engine.plan",
+      "title": "形状预演：返回各输出容量与 shape_class",
+      "impl": "(meta)",
+      "spec": [
+        "REQ-ANA-008"
+      ],
+      "params": [
+        {
+          "name": "op_id",
+          "type": "utf8",
+          "required": true,
+          "doc": "要预演的算子"
+        },
+        {
+          "name": "params",
+          "type": "utf8",
+          "required": false,
+          "doc": "该算子参数的 UTF8 JSON"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "shape",
+          "type": "utf8",
+          "unit": "",
+          "shape_class": "static",
+          "max_bytes": 4096,
+          "doc": "每输出一项：name,kind,rows,cols,elements"
+        },
+        {
+          "name": "shape_rows",
+          "type": "f64",
+          "unit": "",
+          "shape_class": "static"
+        },
+        {
+          "name": "shape_cols",
+          "type": "f64",
+          "unit": "",
+          "shape_class": "static"
+        }
+      ],
+      "quality": {
+        "conformance": null,
+        "quality": null,
+        "evidence": "status:dva/docs/design/P4-DETAILED-DESIGN.md#5.5.1",
+        "note": "元 op：不产生算法数值，不参与金样"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 1,
+        "cost_hint_basis": "estimate"
+      },
+      "limits": [],
+      "golden": []
+    },
+    {
+      "op_id": "engine.configure",
+      "title": "会话级配置（当前只有 fft_backend）",
+      "impl": "(meta)",
+      "spec": [
+        "REQ-ANA-008"
+      ],
+      "params": [
+        {
+          "name": "fft_backend",
+          "type": "utf8",
+          "required": true,
+          "doc": "pocketfft | fftw"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "applied",
+          "type": "f64",
+          "unit": "",
+          "shape_class": "static"
+        },
+        {
+          "name": "active_backend",
+          "type": "utf8",
+          "unit": "",
+          "shape_class": "static"
+        }
+      ],
+      "quality": {
+        "conformance": null,
+        "quality": null,
+        "evidence": "status:dva/docs/adr/ADR-0009-fft-dual-backend.md#决策",
+        "note": "元 op：不产生算法数值，不参与金样"
+      },
+      "caps": {
+        "cancel": false,
+        "cancel_granularity_ms": 0,
+        "cancel_semantics": "none",
+        "thread_safe": false,
+        "max_samples": 0,
+        "cost_hint_ms": 1,
+        "cost_hint_basis": "estimate"
+      },
+      "limits": [
+        "有在飞调用时返回 INVALID_VALUE，不排队"
+      ],
+      "golden": []
+    }
+  ],
+  "capabilities_note": "取消能力：P4 阶段引擎**未导出** `invoke_ex`（module_entry.cpp 只赋 `out_api->invoke`），按 dva_abi.h 的约定即“不支持取消/进度”，因此全部 op 的 caps.cancel=false、cancel_semantics=\"none\"、granularity=0。这是事实而不是降级——实现 invoke_ex 之后必须逐算子重新标定粒度，不得批量改回 true（见 DEVIATIONS.md DEV-010）。"
+}

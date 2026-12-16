@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "_comment": [
+    "vendored 依赖的机器可读登记。人读的版本是同目录的 LICENSE-AUDIT.md；",
+    "本文件是给 dva/tools/check_licenses.py 用的，两边由该脚本做双向一致性校验",
+    "（JSON 里有而 md 没提，或 md 提了而 JSON 没登记，都算失败）——",
+    "两份文件各自演化必然漂移，所以漂移本身要被门禁抓住。"
+  ],
+  "dependencies": [
+    {
+      "name": "spdlog",
+      "version": "1.17.0",
+      "path": "dva/third_party/spdlog-1.17.0",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "license_sha256_16": "d678c20826e13925",
+      "version_probe": {
+        "file": "include/spdlog/version.h",
+        "contains": [
+          "SPDLOG_VER_MAJOR 1",
+          "SPDLOG_VER_MINOR 17",
+          "SPDLOG_VER_PATCH 0"
+        ]
+      }
+    },
+    {
+      "name": "fftw",
+      "version": "3.3.10",
+      "path": "dva/third_party/fftw-3.3.10",
+      "license": "GPL-2.0-or-later",
+      "license_file": "COPYING",
+      "license_sha256_16": "231f7edcc7352d77",
+      "version_probe": {
+        "file": "configure.ac",
+        "contains": [
+          "define(FFTW_MAJOR_VERSION, 3.3)dnl",
+          "define(FFTW_MINOR_VERSION, 10)dnl"
+        ]
+      }
+    },
+    {
+      "name": "nlohmann-json",
+      "version": "3.11.3",
+      "path": "dva/third_party/nlohmann-json-3.11.3",
+      "license": "MIT",
+      "license_file": "LICENSE.MIT",
+      "license_sha256_16": "86b998c792894ccb",
+      "version_probe": {
+        "file": "include/nlohmann/json.hpp",
+        "contains": [
+          "NLOHMANN_JSON_VERSION_MAJOR 3",
+          "NLOHMANN_JSON_VERSION_MINOR 11",
+          "NLOHMANN_JSON_VERSION_PATCH 3"
+        ]
+      }
+    },
+    {
+      "name": "ElaWidgetTools",
+      "version": "2.0.0+b05c142",
+      "path": "dva/third_party/ElaWidgetTools",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "license_sha256_16": "3c44bfd93a64e6d0",
+      "version_probe": {
+        "file": "ElaWidgetTools/CMakeLists.txt",
+        "contains": [
+          "project(ElaWidgetTools VERSION 2.0.0 LANGUAGES CXX)"
+        ]
+      }
+    },
+    {
+      "name": "SQLite",
+      "version": "3.45.0",
+      "path": "dva/third_party/sqlite-3.45.0",
+      "license": "Public-Domain",
+      "license_file": "sqlite3.h",
+      "license_sha256_16": "0c207567adc63152",
+      "license_note": "SQLite 是 public domain：作者在 sqlite3.h 头部的 dedication 段声明放弃版权。没有单独的 LICENSE 文件，故以 sqlite3.h 的哈希为准（它同时是版本探针）。",
+      "version_probe": {
+        "file": "sqlite3.h",
+        "contains": [
+          "SQLITE_VERSION        \"3.45.0\"",
+          "SQLITE_SOURCE_ID      \"2024-01-15"
+        ]
+      }
+    },
+    {
+      "name": "Qwt",
+      "version": "6.3.0",
+      "path": "dva/third_party/qwt-6.3.0",
+      "license": "LGPL-2.1-or-later-with-exception",
+      "license_file": "COPYING",
+      "license_sha256_16": "d8737db330e1eeb4",
+      "license_note": "Qwt License 1.0 = LGPL-2.1 + 例外。以 SHARED 动态链接分发（见 qwt-6.3.0/README.dva.md）。",
+      "version_probe": {
+        "file": "src/qwt_global.h",
+        "contains": [
+          "QWT_VERSION_STR   \"6.3.0\""
+        ]
+      }
+    },
+    {
+      "name": "Qwt 7 (fork)",
+      "version": "7.5.2",
+      "path": "dva/third_party/qwt-7.5.2",
+      "license": "LGPL-2.1-or-later-with-exception",
+      "license_file": "COPYING",
+      "license_sha256_16": "d8737db330e1eeb4",
+      "license_note": "非官方 fork 快照（czyt1988/QWT @ cab9dd9，自编号 7.5.2，无 tag/release）。core/plot 仍是 Qwt License 1.0，COPYING 与 6.3.0 逐字节相同；plot3d 另见 COPYING-qwtplot3D（zlib-like）。见 qwt-7.5.2/README.dva.md。",
+      "version_probe": {
+        "file": "src/qwt_version_info.h",
+        "contains": [
+          "QWT_VERSION_STR \"7.5.2\""
+        ]
+      }
+    }
+  ]
+}

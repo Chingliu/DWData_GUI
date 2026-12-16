@@ -1,0 +1,14 @@
+# Valgrind suppression 台账（T-ENG-048）
+#
+# 规则：每条 suppression 必须有——
+#   ① 命中的工具与泄漏类型（Memcheck:Leak / PyObject 泄漏等）；
+#   ② 来源栈的最短稳定帧（fun: 或 obj:，越靠近根因越好）；
+#   ③ 原因一句话；
+#   ④ 到期阶段（届时删除 suppression 或修根因）——没有到期时间的豁免不许进本文件。
+# 审计命令：夜间 workflow 跑 `ctest -T memcheck`，出现未登记缺陷即红；
+# 本文件里存在"到期阶段已过"的条目按缺陷处理（季评时 grep 日期）。
+#
+# 当前条目：无——P1 阶段产品代码零第三方运行时（spdlog 头文件不产生
+# valgrind 可见泄漏）。spdlog 的 async worker 在 shutdown 排空后 join，
+# 若夜间 memcheck 报出 _GLIBCXX 或 pthread 内部分配，先确认是否为
+# glibc/pthread 的"仍可达"误报（still-reachable 不算缺陷，memcheck 默认不报）。

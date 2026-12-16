@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Chingliu
+//
+// 由 CMake 在配置期生成：把 ops/matlab-bindings.json 的字节写成一个 C 数组。
+// 为什么不写成 raw string：MSVC 单个字面量上限 64 KB（C2026），而绑定表会随算子增加。
+
+#include "bindings_data.h"
+
+namespace dva {
+namespace worker {
+
+namespace {
+const unsigned char kBindings[] = { @DVA_BINDINGS_BYTES@ 0x00 };
+} // namespace
+
+const char *bindings_json() noexcept
+{
+    return reinterpret_cast<const char *>(kBindings);
+}
+
+} // namespace worker
+} // namespace dva

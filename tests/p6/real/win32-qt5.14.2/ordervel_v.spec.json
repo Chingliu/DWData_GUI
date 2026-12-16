@@ -1,0 +1,13 @@
+{
+    "digest": "de49873e383ff78b2ae1a1a20026a2780d900d83ce9782b1026ab298535f5bcc",
+    "form": 2,
+    "kind": 5,
+    "labels": [
+    ],
+    "panels": 1,
+    "series": 0,
+    "title": "阶次-转速",
+    "x_axes": [
+        "转速|rpm"
+    ]
+}

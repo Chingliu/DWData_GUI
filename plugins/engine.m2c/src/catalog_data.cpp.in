@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Chingliu
+//
+// 由 CMake 在配置期把 dva/ops/catalog.json 原样嵌进来（不生成结构、不做转换）。
+// 为什么嵌入原文：engine.catalog 要返回**与仓库里逐字节相同**的目录，
+// 任何"生成 C++ 表"的做法都会让目录多一个事实源（ADR-0004 的同一理由）。
+
+#include "catalog_data.h"
+
+namespace dva {
+namespace engine {
+
+namespace {
+
+// 为什么是字节数组而不是字符串字面量：MSVC 对**单个**字符串字面量有 65535 字节上限
+// （C2026），而目录约 70 KB。字节数组没有这个限制，也不涉及转义（生成物，不手改）。
+const unsigned char kCatalogBytes[] = { @DVA_CATALOG_BYTES@ 0x00 };
+
+} // namespace
+
+const char *catalog_json() noexcept
+{
+    return reinterpret_cast<const char *>(kCatalogBytes);
+}
+
+} // namespace engine
+} // namespace dva

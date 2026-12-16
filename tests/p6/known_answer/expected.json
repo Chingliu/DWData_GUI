@@ -1,0 +1,24 @@
+{
+ "note": "闭式期望（design §6.5.4）。残差为实测值；容差 = 实测 2 倍（起步见脚本常量）。",
+ "params": {
+  "rpm0": 600.0,
+  "k": 2.0,
+  "A": 1.0,
+  "O": 6.0,
+  "fs": 25600.0,
+  "fs_speed": 1000.0,
+  "N": 256000
+ },
+ "residuals": {
+  "amp_track_max_err": 0.000978216028555079,
+  "angle_y_max_dev": 7.529827206198547e-09,
+  "angle_y_mean": -1.570795833273569,
+  "rpm_track_out_of_band": 0.0,
+  "x_theta_envelope": 0.999999999238719
+ },
+ "tolerances": {
+  "tau_amp": 0.002,
+  "tau_ph": 0.001,
+  "tau_rpm": 1.0
+ }
+}

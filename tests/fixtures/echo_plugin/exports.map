@@ -1,0 +1,8 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-FileCopyrightText: 2026 Chingliu */
+{
+    global:
+        dva_module_entry;
+    local:
+        *;
+};

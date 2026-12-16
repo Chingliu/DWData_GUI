@@ -1,0 +1,13 @@
+{
+    "digest": "557c2879fa5245f92609ea7177c78704c58a61c838cb09e7c90ac1bf11a79a4b",
+    "form": 2,
+    "kind": 8,
+    "labels": [
+    ],
+    "panels": 1,
+    "series": 0,
+    "title": "瀑布图",
+    "x_axes": [
+        "时间|s"
+    ]
+}

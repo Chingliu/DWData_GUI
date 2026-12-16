@@ -1,0 +1,47 @@
+# plotAnalysis 组件导出的 MATLAB 函数清单（快照）
+#
+# 来源：DWDataReaderE/Net.ProjectPcNh/bin/Debug/plotAnalysis.xml（MATLAB Compiler 8.1 / R2020b 生成的 XML 文档）
+# 提取：dva/tools/mcr_functions.py（正则取 M:plotAnalysis.plotMethod.<name>( ）
+# 用途：tools/check_matlab_bindings.py 的第 6 条判据——绑定表里的 func 必须真的在这个清单里。
+#      换组件版本时重跑 mcr_functions.py 并提交本文件；**不要手改**。
+#
+# 组件里一共 36 个可调用函数；dva 的 25 个分析算子用到其中 25 个（其余 11 个是
+# 旧系统内部/辅助函数：ReadICHMData / VMD / angle_resample / eemd / emd / get_fft /
+# plot_fft / plotfft_f / svmpredict / svmtrain / tacho2rpm）。
+
+BodePlot
+FreTime
+OrbitPlot
+OrderTrack
+PolarPlot
+ReadICHMData
+SVM_fun
+VMD
+WaterfallPlot
+angle_resample
+eemd
+eemd_all_imf
+eemd_selected_imf
+emd
+emd_all_imf
+emd_selected_imf
+featureAnalysis
+fixed_gear
+get_fft
+iterative_morphological
+jcp
+jcp_v
+jczsp
+jczsp_v
+lttb_process
+planet_gear
+plot_fft
+plotenvelope_f
+plotfft_f
+plzsp
+plzsp_v
+svmpredict
+svmtrain
+tacho2rpm
+vmd_all_imf
+vmd_selected_imf

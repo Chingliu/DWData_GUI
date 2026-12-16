@@ -1,0 +1,109 @@
+{
+  "$comment": [
+    "P5 真实数据语料库清单（P5-DETAILED-DESIGN.md §11.2 的 R-01…R-06）。",
+    "用途：测试启动时按本清单校验语料，不匹配即 FAIL（不是 skip，A-4）。",
+    "改动本文件必须同时改 tools/p5_corpus.py 的校验逻辑与 tests/p5 的引用方。",
+    "本文件只描述**期望**，不描述'磁盘上恰好有什么'——后者由 p5_corpus.py verify 得出。"
+  ],
+  "version": "corpus-v1",
+  "design_ref": "P5-DETAILED-DESIGN.md §11.2",
+  "repo_root_relative": true,
+
+  "lfs_pointer_rule": {
+    "$comment": "A-4 / N-04：LFS 指针必须被识别为 FAIL 并提示装 git-lfs，绝不允许当成'文件太小'而 skip。",
+    "max_size_bytes": 1024,
+    "first_line_prefix": "version https://git-lfs",
+    "on_detect": "FAIL",
+    "hint": "git lfs install && git lfs pull"
+  },
+
+  "entries": [
+    {
+      "id": "R-01",
+      "kind": "real",
+      "path": "data/dxd/my_data_zhongjian.dxd",
+      "size": 109086208,
+      "sha256": "335a374fa382a8feb30770bf9075b579990b5a6fcd7c780ed877ac0fabd86119",
+      "storage": "git-lfs",
+      "provenance": "用户提供的现场数据（唯一真实样本）",
+      "structure": {
+        "channel_count": 4,
+        "total_samples": 23041567,
+        "duration_seconds": 300,
+        "start_time": "2023-12-06T15:02:49.270",
+        "channels": [
+          { "index": 0, "name": "中减输入水平", "unit": "g", "samples": 7680000, "sample_rate_hz": 25600, "ch_type": 0 },
+          { "index": 1, "name": "中减输入垂直", "unit": "g", "samples": 7680000, "sample_rate_hz": 25600, "ch_type": 0 },
+          { "index": 2, "name": "中减输入轴向", "unit": "g", "samples": 7680000, "sample_rate_hz": 25600, "ch_type": 0 },
+          { "index": 4, "name": "输入转速", "unit": "rpm", "samples": 1567, "ch_type": 1, "async": true }
+        ],
+        "$comment_index_3": "**没有索引 3**。任何按 0..3 顺序假设通道编号连续的代码都会在这里出错——这是 R-01 最有价值的结构事实之一，必须被测试利用而不是绕过。"
+      },
+      "consumers": ["SC-01", "SC-02", "SC-03", "SC-04", "SC-05", "SC-06", "SC-07", "SC-08", "SC-09", "SC-10", "SC-11", "SC-12", "REC-01", "REC-02", "REC-03", "REC-04", "REC-05"],
+      "generated_by": null
+    },
+    {
+      "id": "R-02",
+      "kind": "derived-truncation",
+      "path_pattern": "build/p5-corpus/half_{k}.dxd",
+      "derived_from": "R-01",
+      "truncation_points_bytes": [0, 512, 1048575, 1048576, 1048577, 41943040, 109086207],
+      "truncation_point_labels": ["0", "512", "1MiB-1", "1MiB", "1MiB+1", "40MiB", "size-1"],
+      "provenance": "R-01 的前缀截断副本，模拟真实'半写入'形态",
+      "expected_sha256": "unstable",
+      "consumers": ["SC-02", "F-02", "F-04"],
+      "generated_by": "tools/p5_corpus.py gen --only R-02"
+    },
+    {
+      "id": "R-03",
+      "kind": "derived-copies",
+      "path_pattern": "build/p5-corpus/copies/{n:03d}_{name}.dxd",
+      "derived_from": "R-01",
+      "count_default": 10,
+      "count_for_soak": 200,
+      "mtime_spread_days": 120,
+      "mtime_within_90d_count": 150,
+      "provenance": "R-01 的 N 份同内容副本，文件名与 mtime 各异",
+      "honesty_note": "内容 sha256 全等于 R-01，**只能证明编排正确（不丢不重），不能证明数值正确**。任何报告里写成'批量分析 200 个文件全部通过'属夸大，必须注明'同内容副本，仅验证编排'。",
+      "consumers": ["SC-01", "SC-03", "SC-11", "soak"],
+      "generated_by": "tools/p5_corpus.py gen --only R-03"
+    },
+    {
+      "id": "R-04",
+      "kind": "real-other-format",
+      "provenance": "真实 TDMS 小样本（另一格式，均在库）",
+      "files": [
+        { "path": "data/tdms/ForceCheck.tdms", "size": 1200, "sha256": "7cd0c0e5172ea11a389d268ac1e0f7af3e7e749cb9cf3a20b92509f809cb16d3" },
+        { "path": "data/tdms/OutputStr.tdms", "size": 3931, "sha256": "d69913cc16b8b2522d48640fe9842de23a8e92f908dd279fc6538bd5b98a42b8" },
+        { "path": "data/tdms/ResultStr.tdms", "size": 1683, "sha256": "685b4b7a2b89ac3ea809ac9f148f2d76f243ef83d9a8737c9143cf93bd3c96e9" }
+      ],
+      "note": "三个文件都 < 1 MiB —— 旧系统按 fileSize=1MB 阈值会**跳过**它们（P5-S0-FACTS.md §1.2-A），P5 必须能处理。",
+      "consumers": ["格式多样性", "<1MiB 边界"],
+      "generated_by": null
+    },
+    {
+      "id": "R-05",
+      "kind": "derived-corrupt",
+      "path_pattern": "build/p5-corpus/corrupt/{case}.dxd",
+      "derived_from": "R-01",
+      "cases": [
+        { "case": "header_zeroed", "description": "头部 512 B 清零", "expect": "解析失败且错误可归因（非崩溃）" },
+        { "case": "magic_broken", "description": "魔数改为非 .dxd 签名", "expect": "拒绝解析，报格式不符" },
+        { "case": "empty", "description": "0 字节", "expect": "拒绝且不得当成'空数据可分析'" },
+        { "case": "lfs_pointer", "description": "只有 130 B 的 LFS 指针", "expect": "FAIL 并提示 git-lfs（N-04），**不是 skip**" }
+      ],
+      "consumers": ["SC-06", "F-04", "N-04"],
+      "generated_by": "tools/p5_corpus.py gen --only R-05"
+    },
+    {
+      "id": "R-06",
+      "kind": "legacy-fixture",
+      "path_pattern": "build/p5-corpus/mat/{105,180,rpm_data}.mat",
+      "derived_from": "R-01",
+      "provenance": "旧系统硬编码读取的三个 .mat（P5-S0-FACTS.md §1.2-G 的 G1）",
+      "policy": "**P5 禁止读 .mat**。本项只为'对账旧系统'而生成，产物不入库（生成目录在 build/ 下，git 忽略）。",
+      "consumers": ["REC-01", "REC-02（旧系统侧）"],
+      "generated_by": "旧系统侧 scripts/gen_mat_fixtures.py（不在本仓），本仓不生成"
+    }
+  ]
+}

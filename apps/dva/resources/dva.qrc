@@ -1,0 +1,19 @@
+<RCC>
+  <!--
+    Application icon for dva.exe (taskbar / title bar / Alt-Tab on every platform).
+    Source vector: dva.svg, from https://www.svgrepo.com/ (SVG Repo License,
+    https://www.svgrepo.com/page/licensing: free to share and remix, no
+    attribution required, allowed as part of a commercial project).
+    All PNGs here are rasterized from that SVG; dva.ico is the Windows
+    executable icon. Keeping the SVG in-tree makes the binaries reproducible.
+  -->
+  <qresource prefix="/icons">
+    <file>dva-16.png</file>
+    <file>dva-24.png</file>
+    <file>dva-32.png</file>
+    <file>dva-48.png</file>
+    <file>dva-64.png</file>
+    <file>dva-128.png</file>
+    <file>dva-256.png</file>
+  </qresource>
+</RCC>

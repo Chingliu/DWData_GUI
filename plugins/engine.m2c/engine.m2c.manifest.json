@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "org.dva.engine.m2c",
+  "version": "0.1.0-p4",
+  "abi_major": 1,
+  "abi_minor_min": 2,
+  "platform": "any",
+  "arch": "any",
+  "entry_symbol": "dva_module_entry",
+  "depends": []
+}

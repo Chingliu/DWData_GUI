@@ -1,0 +1,14 @@
+{
+    "digest": "5a13afd4883015d3e33fe24ae0981ffaa7c39c75a8221cf15dd211f59d86935e",
+    "form": 3,
+    "kind": 9,
+    "labels": [
+        "半径"
+    ],
+    "panels": 1,
+    "series": 1,
+    "title": "极坐标图",
+    "x_axes": [
+        "角度|deg"
+    ]
+}

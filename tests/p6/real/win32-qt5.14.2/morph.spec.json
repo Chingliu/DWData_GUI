@@ -1,0 +1,17 @@
+{
+    "digest": "a3fa72d1e23bbce52e4799c4a191d6dacc303c17aa18640d960aaa6eb8961865",
+    "form": 1,
+    "kind": 12,
+    "labels": [
+        "降噪后",
+        "频率",
+        "幅值"
+    ],
+    "panels": 2,
+    "series": 3,
+    "title": "形态学滤波",
+    "x_axes": [
+        "时间|s",
+        "时间|s"
+    ]
+}

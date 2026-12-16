@@ -1,0 +1,14 @@
+{
+    "digest": "d708965ecf1b5cf905da26eca2eca0dc84fddc9a1b140b1fb71fbae645248cf0",
+    "form": 0,
+    "kind": 3,
+    "labels": [
+        "幅值"
+    ],
+    "panels": 1,
+    "series": 1,
+    "title": "阶次谱",
+    "x_axes": [
+        "阶次|order"
+    ]
+}

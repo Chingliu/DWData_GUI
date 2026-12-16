@@ -1,0 +1,16 @@
+{
+    "digest": "74cc3fe0f336fa4d41c65801137cfc6fa5a579c4c169ccd1ed603cb23d2b4b83",
+    "form": 1,
+    "kind": 1,
+    "labels": [
+        "幅值",
+        "相位"
+    ],
+    "panels": 2,
+    "series": 2,
+    "title": "伯德图",
+    "x_axes": [
+        "频率|Hz",
+        "频率|Hz"
+    ]
+}

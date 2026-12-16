@@ -1,0 +1,19 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * SPDX-FileCopyrightText: 2026 Chingliu
+ *
+ * ELF 插件的导出白名单（设计 §5.2：每个插件只导出 dva_module_entry）。
+ *
+ * 为什么需要它：`-fvisibility=hidden` 只管住"显式声明为 default 的符号"，
+ * 管不住模板实例化漏出来的 weak 符号——麒麟 2026-10-27 实测 libdva_io_dxd.so
+ * 在 hidden 之下仍然导出了 `std::vector<...>::_M_realloc_insert` 与
+ * `__gnu_cxx::__to_xstring` 共 5 个。导出面不能建立在"编译器这次没漏"上。
+ *
+ * 匿名版本脚本（没有版本名）只做过滤、不产生版本后缀，所以 dlsym 拿到的名字
+ * 仍是 `dva_module_entry`，与 Windows 侧 __declspec(dllexport) 的行为一致。
+ */
+{
+  global:
+    dva_module_entry;
+  local:
+    *;
+};

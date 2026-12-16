@@ -1,0 +1,862 @@
+{
+  "_comment": [
+    "DVA 日志事件目录（LOG-DESIGN §3.3，G1 交付）。",
+    "event 是稳定点分标识：新增事件必须在这里登记，PR 门禁检查未登记的 event 字面量。",
+    "channel 由写入入口推导（cat=='diag' → diag），这里登记期望通道供核对。",
+    "category 必须在 LOG-DESIGN §3.2 的冻结集合内：app/ui/io/engine/store/bridge/task/platform/plugin/diag。",
+    "条目可选字段 required_kv（ADR-LOG-003 / LOG-DESIGN §3.3）：声明该事件每次写出必须带的 kv 键；门禁只校验 log::write 调用表达式内可证明的字面量键，外部 kv 数组或动态键判 FAIL 并要求内联。",
+    "required_kv 只对显式标注的条目生效；schema.fields 五项不变、未标注的存量条目不校验。它是事件目录契约字段，不是 §3.1 冻结的 JSONL 记录 schema 字段，schema_version 不升级。"
+  ],
+  "schema": {
+    "fields": [
+      "event",
+      "channel",
+      "category",
+      "owner_layer",
+      "since"
+    ],
+    "channels": [
+      "log",
+      "diag"
+    ],
+    "categories": [
+      "app",
+      "ui",
+      "io",
+      "engine",
+      "store",
+      "bridge",
+      "task",
+      "platform",
+      "plugin",
+      "diag"
+    ]
+  },
+  "events": [
+    {
+      "event": "app.start",
+      "channel": "log",
+      "category": "app",
+      "owner_layer": "app",
+      "since": "T-ENG-049"
+    },
+    {
+      "event": "app.stop",
+      "channel": "log",
+      "category": "app",
+      "owner_layer": "app",
+      "since": "T-ENG-049"
+    },
+    {
+      "event": "app.shell_exit",
+      "channel": "log",
+      "category": "app",
+      "owner_layer": "app",
+      "since": "T-ENG-049"
+    },
+    {
+      "event": "app.plugins_none",
+      "channel": "log",
+      "category": "app",
+      "owner_layer": "app",
+      "since": "T-ENG-042"
+    },
+    {
+      "event": "log.drain",
+      "channel": "log",
+      "category": "platform",
+      "owner_layer": "platform",
+      "since": "T-ENG-049"
+    },
+    {
+      "event": "log.shutdown",
+      "channel": "log",
+      "category": "platform",
+      "owner_layer": "platform",
+      "since": "T-ENG-049"
+    },
+    {
+      "event": "plugin.load",
+      "channel": "log",
+      "category": "bridge",
+      "owner_layer": "bridge",
+      "since": "T-ENG-042"
+    },
+    {
+      "event": "plugin.load_failed",
+      "channel": "log",
+      "category": "bridge",
+      "owner_layer": "bridge",
+      "since": "P5-S1-08"
+    },
+    {
+      "event": "plugin.unload",
+      "channel": "log",
+      "category": "bridge",
+      "owner_layer": "bridge",
+      "since": "T-ENG-042"
+    },
+    {
+      "event": "plugin.unload_failed",
+      "channel": "log",
+      "category": "bridge",
+      "owner_layer": "bridge",
+      "since": "T-ENG-042"
+    },
+    {
+      "event": "plugin.rejected",
+      "channel": "log",
+      "category": "bridge",
+      "owner_layer": "bridge",
+      "since": "T-ENG-042"
+    },
+    {
+      "event": "plugin.invoke",
+      "channel": "log",
+      "category": "bridge",
+      "owner_layer": "bridge",
+      "since": "P3"
+    },
+    {
+      "event": "plugin.transition",
+      "channel": "log",
+      "category": "bridge",
+      "owner_layer": "bridge",
+      "since": "P3"
+    },
+    {
+      "event": "plugin.transition_rejected",
+      "channel": "log",
+      "category": "bridge",
+      "owner_layer": "bridge",
+      "since": "P3"
+    },
+    {
+      "event": "plugin.instance_cleanup",
+      "channel": "log",
+      "category": "bridge",
+      "owner_layer": "bridge",
+      "since": "P3"
+    },
+    {
+      "event": "plugin.drain_timeout",
+      "channel": "log",
+      "category": "bridge",
+      "owner_layer": "bridge",
+      "since": "P3"
+    },
+    {
+      "event": "engine.catalog",
+      "channel": "log",
+      "category": "engine",
+      "owner_layer": "plugin",
+      "since": "P3"
+    },
+    {
+      "event": "engine.echo",
+      "channel": "log",
+      "category": "engine",
+      "owner_layer": "app",
+      "since": "T-ENG-042"
+    },
+    {
+      "event": "engine.plan",
+      "channel": "log",
+      "category": "engine",
+      "owner_layer": "app",
+      "since": "T-ENG-042"
+    },
+    {
+      "event": "source.preview.captured",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "T-UI-021"
+    },
+    {
+      "event": "source.preview.captured_skipped",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "T-UI-021"
+    },
+    {
+      "event": "analysis.window.opened",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "ui",
+      "since": "T-UI-022",
+      "required_kv": ["file", "load_ms", "item"]
+    },
+    {
+      "event": "analysis.open.async.start",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "ui",
+      "since": "S1",
+      "required_kv": ["file"]
+    },
+    {
+      "event": "analysis.async.dropped",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "app",
+      "since": "S1",
+      "required_kv": []
+    },
+    {
+      "event": "analysis.async.degraded",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "app",
+      "since": "S1",
+      "required_kv": []
+    },
+    {
+      "event": "analysis.async.register_failed",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "app",
+      "since": "S1",
+      "required_kv": []
+    },
+    {
+      "event": "analysis.async.worker_exception",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "app",
+      "since": "S1",
+      "required_kv": []
+    },
+    {
+      "event": "analysis.window.cancelled",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "ui",
+      "since": "S1",
+      "required_kv": []
+    },
+    {
+      "event": "result.cache.hit",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "app",
+      "since": "S2",
+      "required_kv": ["op", "result"]
+    },
+    {
+      "event": "result.cache.miss",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "app",
+      "since": "S2",
+      "required_kv": ["op", "reason"]
+    },
+    {
+      "event": "result_cache_duplicate",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "app",
+      "since": "S2"
+    },
+    {
+      "event": "result_cache_lookup_failed",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "app",
+      "since": "S2"
+    },
+    {
+      "event": "cache_key_reused",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "S2"
+    },
+    {
+      "event": "analysis.window.computed",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "ui",
+      "since": "T-UI-022",
+      "required_kv": ["channel", "feature_id", "file", "analysis_ms", "l", "n", "panel_count"]
+    },
+    {
+      "event": "analysis.window.compute_failed",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "ui",
+      "since": "T-UI-022",
+      "required_kv": ["file", "channel", "feature_id", "panel", "reason", "analysis_ms"]
+    },
+    {
+      "event": "analysis.window.not_assembled",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "ui",
+      "since": "T-UI-022"
+    },
+    {
+      "event": "analysis.window.reentry_ignored",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "ui",
+      "since": "T-UI-022"
+    },
+    {
+      "event": "analysis.window.curve",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "ui",
+      "since": "LOG-W1",
+      "required_kv": ["panel", "op_id", "feature_id", "n", "fs_hz", "start_ratio", "stop_ratio", "ordinate_unit", "ordinate_transform", "declared_baseline_op", "y_min", "y_max", "x_min", "x_max", "points_rendered", "elapsed_ms", "file"]
+    },
+    {
+      "event": "offline.source_series",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "app",
+      "since": "LOG-W1",
+      "required_kv": ["channel", "scope", "source_points", "display_points", "ms"]
+    },
+    {
+      "event": "ui.plot_theme_from_tokens",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "ui",
+      "since": "T-UI-020"
+    },
+    {
+      "event": "monitor.session.started",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "monitor.session.start_failed",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "monitor.session.resumed",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "monitor.session.paused",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "monitor.session.scanned",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "monitor.session.stopped",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "monitor.session.error",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "monitor.session.degraded",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "monitor.session.recovered",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "source.archive.failed",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "source.parse.failed",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "source.file.parsed",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "source.admission.rejected",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "analysis.batch.started",
+      "channel": "log",
+      "category": "engine",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "analysis.batch.failed",
+      "channel": "log",
+      "category": "engine",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "diag.unknown",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "app",
+      "since": "P5-S1-08"
+    },
+    {
+      "event": "monitor.session.start_rejected",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "source.pipeline.dependencies_missing",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "source.occurrence.persist_failed",
+      "channel": "log",
+      "category": "store",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "source.occurrence.mark_failed",
+      "channel": "log",
+      "category": "store",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "source.occurrence.lookup_failed",
+      "channel": "log",
+      "category": "store",
+      "owner_layer": "app",
+      "since": "2026-12-01"
+    },
+    {
+      "event": "analysis.policy.unavailable",
+      "channel": "log",
+      "category": "engine",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "analysis.policy.empty",
+      "channel": "log",
+      "category": "engine",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "analysis.input.no_channels",
+      "channel": "log",
+      "category": "engine",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "analysis.run.rejected",
+      "channel": "log",
+      "category": "store",
+      "owner_layer": "app",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "offline.file.load_failed",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "ui",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "offline.file.loaded",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "ui",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "offline.file.viewed",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "ui",
+      "since": "DEV-050"
+    },
+    {
+      "event": "offline.file.view_cached",
+      "channel": "log",
+      "category": "ui",
+      "owner_layer": "ui",
+      "since": "DEV-050"
+    },
+    {
+      "event": "result.catalog.degraded",
+      "channel": "log",
+      "category": "store",
+      "owner_layer": "ui",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "resource_exhausted",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "transfer_failed",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "cancel_rejected_unsupported",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "publish_failed",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "promote_transfer_failed",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "terminal_commit_failed",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "executor_threw",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "no_lease",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "lease_lost",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "engine_error_truncated",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "output_count_mismatch",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "elapsed_mismatch",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "unit_unknown",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "unit_overridden",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "axis_spec_incomplete",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "nan_inf_present",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "empty_output",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "output_invalid",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "task_stalled",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "illegal_phase_transition",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "shutdown_hard_stop",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "worker_crashed",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "shutdown_blocked",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "plan_peak_unknown",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "output_capacity_guessed",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "batch_completed",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "batch_partial_or_failed",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "result_commit_failed",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "LOG-W1"
+    },
+    {
+      "event": "submit_rejected",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "W1"
+    },
+    {
+      "event": "input_policy_warning",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "W1"
+    },
+    {
+      "event": "plugin_load_failed",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "app",
+      "since": "W1"
+    },
+    {
+      "event": "slow_subscriber",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "W1"
+    },
+    {
+      "event": "subscriber_not_resyncable",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "W1"
+    },
+    {
+      "event": "subscriber_threw",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "W1"
+    },
+    {
+      "event": "terminal_delivery_degraded",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "W1"
+    },
+    {
+      "event": "invalid_argument",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "W1"
+    },
+    {
+      "event": "abi_mismatch",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "W1"
+    },
+    {
+      "event": "unsupported",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "W1"
+    },
+    {
+      "event": "buffer_too_small",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "W1"
+    },
+    {
+      "event": "invalid_value",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "W1"
+    },
+    {
+      "event": "internal_error",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "W1"
+    },
+    {
+      "event": "cancelled",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "W1"
+    },
+    {
+      "event": "partial_output",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "W1"
+    },
+    {
+      "event": "unknown_status_code",
+      "channel": "diag",
+      "category": "diag",
+      "owner_layer": "application",
+      "since": "W1"
+    },
+    {
+      "event": "monitor.scan.skipped",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "2026-11-06"
+    },
+    {
+      "event": "monitor.scan.heartbeat",
+      "channel": "log",
+      "category": "io",
+      "owner_layer": "app",
+      "since": "2026-11-06"
+    }
+  ]
+}

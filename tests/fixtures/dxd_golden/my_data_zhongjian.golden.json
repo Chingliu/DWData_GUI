@@ -1,0 +1,17 @@
+{
+  "_comment": "P3 §8.1 golden。基线是 raw SDK（DWGetScaledSamples），不经过插件也不经过旧进程内实现——旧实现在 rc=10 时 continue，会丢掉转速通道。",
+  "generated_by": "dva/tools/gen_dxd_golden.py",
+  "git_commit": "1cbd0e50ce88f39a37219754717cce9b1c53cdf5",
+  "sdk_version": "5.0.8",
+  "sdk_sha256": "9f41cea183e989c05db82990f7c954f248b1dd8d324eb71fcb18e2dfdad484c4",
+  "file": {"basename": "my_data_zhongjian.dxd", "size": 109086208, "sha256": "335a374fa382a8feb30770bf9075b579990b5a6fcd7c780ed877ac0fabd86119"},
+  "file_info": {"sample_rate": 25600.0, "start_store_time_days": 45266.2936258152, "duration_s": 300.0},
+  "native_channel_count": 4,
+  "total_samples": 23041567,
+  "channels": [
+    {"index": 0, "name": "中减输入水平", "unit": "g", "ch_type": 0, "array_size": 1, "sample_count": 7680000, "fnv1a64": "0x53a5a05eff772b31", "samples": [{"i": 0, "bits": "0xbf7a70c000000000"}, {"i": 1, "bits": "0xbf79000000000000"}, {"i": 1097142, "bits": "0x3f60bf8000000000"}, {"i": 2194285, "bits": "0xbf61df0000000000"}, {"i": 3291428, "bits": "0xbf88b82000000000"}, {"i": 3840000, "bits": "0xbf7cd54000000000"}, {"i": 4388571, "bits": "0x3f8dee8000000000"}, {"i": 5485714, "bits": "0x3fa0a4f000000000"}, {"i": 6582857, "bits": "0xbf85b76000000000"}, {"i": 7679999, "bits": "0x3fa001a800000000"}]},
+    {"index": 1, "name": "中减输入垂直", "unit": "g", "ch_type": 0, "array_size": 1, "sample_count": 7680000, "fnv1a64": "0x7667395fa38a3b57", "samples": [{"i": 0, "bits": "0xbf861b6000000000"}, {"i": 1, "bits": "0x3f64b40000000000"}, {"i": 1097142, "bits": "0xbf8f978000000000"}, {"i": 2194285, "bits": "0xbf86e04000000000"}, {"i": 3291428, "bits": "0xbf788f8000000000"}, {"i": 3840000, "bits": "0x3f9f6ee000000000"}, {"i": 4388571, "bits": "0x3f8fc66000000000"}, {"i": 5485714, "bits": "0x3f931dc000000000"}, {"i": 6582857, "bits": "0x3f98a24000000000"}, {"i": 7679999, "bits": "0xbf7511c000000000"}]},
+    {"index": 2, "name": "中减输入轴向", "unit": "g", "ch_type": 0, "array_size": 1, "sample_count": 7680000, "fnv1a64": "0xdece301e10df8785", "samples": [{"i": 0, "bits": "0xbf9384e000000000"}, {"i": 1, "bits": "0xbf846c2000000000"}, {"i": 1097142, "bits": "0xbf9b648000000000"}, {"i": 2194285, "bits": "0xbf90680000000000"}, {"i": 3291428, "bits": "0x3fade77800000000"}, {"i": 3840000, "bits": "0x3fb04dd400000000"}, {"i": 4388571, "bits": "0xbf73ccc000000000"}, {"i": 5485714, "bits": "0xbfb2f26400000000"}, {"i": 6582857, "bits": "0x3fa0b23800000000"}, {"i": 7679999, "bits": "0xbf97bc9000000000"}]},
+    {"index": 4, "name": "输入转速", "unit": "rpm", "ch_type": 1, "array_size": 1, "sample_count": 1567, "ts_fnv1a64": "0x1e93d91bdb7d7314", "fnv1a64": "0xebda9ff783fbea6c", "samples": [{"i": 0, "bits": "0x0000000000000000"}, {"i": 1, "bits": "0x0000000000000000"}, {"i": 223, "bits": "0x4090e00000000000"}, {"i": 447, "bits": "0x40a5780000000000"}, {"i": 671, "bits": "0x40afac0000000000"}, {"i": 783, "bits": "0x40afb00000000000"}, {"i": 895, "bits": "0x40afb00000000000"}, {"i": 1119, "bits": "0x40afa80000000000"}, {"i": 1343, "bits": "0x40afae0000000000"}, {"i": 1566, "bits": "0x40afac0000000000"}]}
+  ]
+}

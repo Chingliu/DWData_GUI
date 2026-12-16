@@ -1,0 +1,14 @@
+{
+    "digest": "3759e3188071664aec5903bc16b6e5a193f2d3cb3e6b253446d5543ef01457b3",
+    "form": 4,
+    "kind": 10,
+    "labels": [
+        "Y"
+    ],
+    "panels": 1,
+    "series": 1,
+    "title": "轴心轨迹",
+    "x_axes": [
+        "X|"
+    ]
+}

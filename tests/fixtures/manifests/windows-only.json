@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "id": "org.dva.test.winonly",
+  "version": "0.2.0",
+  "abi_major": 1,
+  "abi_minor_min": 0,
+  "platform": "windows",
+  "arch": "x86_64"
+}

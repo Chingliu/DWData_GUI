@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Chingliu
+#
+# 本目录是 p0/include/dva/abi/ 的逐字节镜像（ABI v1.1 冻结契约，ADR-0001）。
+# check_abi_sync.py 强制两份 sha256 一致，而 p0/ 是冻结证据件（禁用格式化、
+# 保留行号可追溯）。所以镜像也不许重排——重排任何一份都会破坏同步或冻结。
+# 与 dva/p0/.clang-format 的 DisableFormat 同一先例。
+DisableFormat: true

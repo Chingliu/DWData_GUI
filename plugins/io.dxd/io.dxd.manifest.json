@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "org.dva.io.dxd",
+  "version": "0.1.0-p3",
+  "abi_major": 1,
+  "abi_minor_min": 2,
+  "platform": "any",
+  "arch": "any",
+  "entry_symbol": "dva_module_entry",
+  "depends": [
+    "dewesoft-datareader>=5.0.8"
+  ]
+}

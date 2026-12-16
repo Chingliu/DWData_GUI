@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "org.dva.engine.matlab",
+  "version": "0.1.0-p5",
+  "abi_major": 1,
+  "abi_minor_min": 2,
+  "platform": "windows",
+  "arch": "any",
+  "entry_symbol": "dva_module_entry",
+  "depends": []
+}

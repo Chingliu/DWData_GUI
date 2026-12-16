@@ -1,0 +1,13 @@
+{
+    "digest": "bdf32ed038361afbf51fb1f9af8346b5a8fa6bd1dd1e22f13f879766a64dffa7",
+    "form": 2,
+    "kind": 7,
+    "labels": [
+    ],
+    "panels": 1,
+    "series": 0,
+    "title": "频率-时间",
+    "x_axes": [
+        "时间|s"
+    ]
+}

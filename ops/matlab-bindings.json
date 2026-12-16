@@ -1,0 +1,328 @@
+{
+  "schema_version": 1,
+  "component": "plotAnalysis",
+  "mcr": { "version": "9.9", "release": "R2020b" },
+  "note": "目录 op_id ↔ MATLAB 函数/实参顺序/输出映射。**这是引擎实现细节，不是跨引擎契约**——参数名、输出名、单位仍以 ops/catalog.json 为准，本文件只描述'怎么把目录的参数喂给 MATLAB、把 MATLAB 的输出装回目录的输出'。输出端口可带 `scale`（默认 1）：把 MATLAB 的原生量纲换成目录声明的量纲。plot.polar.phases（MATLAB angle() 给弧度，目录声明 deg）与 order.track.angle_y（unwrap(angle(ph_track)) 给弧度，目录声明 deg）都用。校验器：tools/check_matlab_bindings.py（七条判据）。事实来源：plotAnalysis.xml 的函数清单 + matlab2cpp/tools/golden_export/GoldenExport.cs 里跑通过的调用约定。",
+  "unbound": [],
+  "ops": [
+    {
+      "op_id": "spectrum.bode",
+      "func": "BodePlot",
+      "nargout": 3,
+      "args": ["data", "fs", "n", { "const": 0.0 }],
+      "outputs": [
+        { "port": "freq", "from": 0 },
+        { "port": "mag_db", "from": 1 },
+        { "port": "phase_deg", "from": 2 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "spectrum.envelope",
+      "func": "plotenvelope_f",
+      "nargout": 2,
+      "args": ["data", "fs", "n", { "const": 0.0 }],
+      "outputs": [
+        { "port": "freq", "from": 0 },
+        { "port": "mag", "from": 1 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "spectrum.order.fixed",
+      "func": "jcp",
+      "nargout": 2,
+      "args": ["data", "fs", "n", "rpm", { "const": 0.0 }],
+      "outputs": [
+        { "port": "orders", "from": 0 },
+        { "port": "amp", "from": 1 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "spectrum.order.variable",
+      "func": "jcp_v",
+      "nargout": 2,
+      "args": ["data", "fs", "n", "speed", "fs_speed", { "const": 0.0 }],
+      "outputs": [
+        { "port": "freq", "from": 0 },
+        { "port": "amp", "from": 1 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "timefreq.waterfall",
+      "func": "WaterfallPlot",
+      "nargout": 4,
+      "args": ["data", "fs", "n", "select_fs", { "const": 0.0 }],
+      "outputs": [
+        { "port": "t", "from": 0 },
+        { "port": "f", "from": 1 },
+        { "port": "amp", "from": 2, "split": "rows_cols", "rows": "amp_rows", "cols": "amp_cols" },
+        { "port": "amp_at_fs", "from": 3 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "timefreq.order_rpm",
+      "func": "jczsp",
+      "nargout": 3,
+      "args": ["data", "fs", "n", "rpm", { "const": 0.0 }],
+      "outputs": [
+        { "port": "rpm_x", "from": 0 },
+        { "port": "orders_y", "from": 1 },
+        { "port": "mag", "from": 2, "split": "rows_cols", "rows": "mag_rows", "cols": "mag_cols" },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "timefreq.order_rpm.variable",
+      "func": "jczsp_v",
+      "nargout": 3,
+      "args": ["data", "fs", "n", "speed", "fs_speed", { "const": 0.0 }],
+      "outputs": [
+        { "port": "x", "from": 0 },
+        { "port": "y", "from": 1 },
+        { "port": "z", "from": 2, "split": "rows_cols", "rows": "z_rows", "cols": "z_cols" },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "timefreq.freq_rpm",
+      "func": "plzsp",
+      "nargout": 3,
+      "args": ["data", "fs", "n", "rpm", { "const": 0.0 }],
+      "outputs": [
+        { "port": "rpm_x", "from": 0 },
+        { "port": "freq_y", "from": 1 },
+        { "port": "mag", "from": 2, "split": "rows_cols", "rows": "mag_rows", "cols": "mag_cols" },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "timefreq.freq_rpm.variable",
+      "func": "plzsp_v",
+      "nargout": 3,
+      "args": ["data", "fs", "n", "speed", "fs_speed", { "const": 0.0 }],
+      "outputs": [
+        { "port": "x", "from": 0 },
+        { "port": "y", "from": 1 },
+        { "port": "z", "from": 2, "split": "rows_cols", "rows": "z_rows", "cols": "z_cols" },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "timefreq.freq_time",
+      "func": "FreTime",
+      "nargout": 3,
+      "args": ["data", "fs", "n", { "const": 0.0 }],
+      "outputs": [
+        { "port": "f", "from": 0 },
+        { "port": "t", "from": 1 },
+        { "port": "s", "from": 2, "split": "rows_cols", "rows": "s_rows", "cols": "s_cols" },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "plot.polar",
+      "func": "PolarPlot",
+      "nargout": 2,
+      "args": ["data", "fs", "n", { "const": 0.0 }],
+      "outputs": [
+        { "port": "phases", "from": 0, "scale": 57.29577951308232 },
+        { "port": "f_r", "from": 1 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "plot.orbit",
+      "func": "OrbitPlot",
+      "nargout": 2,
+      "args": ["x", "y", { "const": 0.0 }],
+      "outputs": [
+        { "port": "xo", "from": 0 },
+        { "port": "yo", "from": 1 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "order.track",
+      "func": "OrderTrack",
+      "nargout": 8,
+      "args": ["data", "fs", "n", "speed", "fs_speed", "o_target", { "const": 0.0 }],
+      "outputs": [
+        { "port": "t_vib", "from": 0 },
+        { "port": "x", "from": 1 },
+        { "port": "t_theta", "from": 2 },
+        { "port": "x_theta", "from": 3 },
+        { "port": "rpm_new", "from": 4 },
+        { "port": "rpm_track", "from": 5 },
+        { "port": "amp_track", "from": 6 },
+        { "port": "angle_y", "from": 7, "scale": 57.29577951308232 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "filter.morphology",
+      "func": "iterative_morphological",
+      "nargout": 4,
+      "args": ["data", "fs", "n", "se_length", "num_iterations", { "const": 0.0 }],
+      "outputs": [
+        { "port": "t", "from": 0 },
+        { "port": "denoised", "from": 1 },
+        { "port": "x_fs", "from": 2 },
+        { "port": "x_fr", "from": 3 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "display.lttb",
+      "func": "lttb_process",
+      "nargout": 4,
+      "args": ["data", "fs", "threshold", { "const": 0.0 }],
+      "outputs": [
+        { "port": "t", "from": 0 },
+        { "port": "d", "from": 1 },
+        { "port": "t_sampled", "from": 2 },
+        { "port": "sampled", "from": 3 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "feature.analysis",
+      "func": "featureAnalysis",
+      "nargout": 4,
+      "args": ["data", "fs", "n", "l", "feature_id", { "const": 0.0 }],
+      "outputs": [
+        { "port": "time_series", "from": 0 },
+        { "port": "feature", "from": 1 },
+        { "port": "time_trends", "from": 2 },
+        { "port": "feature_trends", "from": 3 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "decomp.emd.all",
+      "func": "emd_all_imf",
+      "nargout": 4,
+      "args": ["data", "fs", "n", { "const": 0.0 }],
+      "outputs": [
+        { "port": "t", "from": 0 },
+        { "port": "imf", "from": 1, "split": "rows_cols", "rows": "imf_rows", "cols": "imf_cols" },
+        { "port": "freq", "from": 2, "split": "rows_cols", "rows": "freq_rows", "cols": "freq_cols" },
+        { "port": "mag", "from": 3, "split": "rows_cols", "rows": "mag_rows", "cols": "mag_cols" },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "decomp.emd.selected",
+      "func": "emd_selected_imf",
+      "nargout": 4,
+      "args": ["data", "fs", "n", "imf_index", { "const": 0.0 }],
+      "outputs": [
+        { "port": "t", "from": 0 },
+        { "port": "imf", "from": 1 },
+        { "port": "x_fs", "from": 2 },
+        { "port": "x_fr", "from": 3 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "decomp.eemd.all",
+      "func": "eemd_all_imf",
+      "nargout": 4,
+      "args": ["data", "fs", "n", { "const": 0.0 }, "nstd", "nr", "max_iter"],
+      "outputs": [
+        { "port": "t", "from": 0 },
+        { "port": "imf", "from": 1, "split": "rows_cols", "rows": "imf_rows", "cols": "imf_cols" },
+        { "port": "freq", "from": 2, "split": "rows_cols", "rows": "freq_rows", "cols": "freq_cols" },
+        { "port": "mag", "from": 3, "split": "rows_cols", "rows": "mag_rows", "cols": "mag_cols" },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "decomp.eemd.selected",
+      "func": "eemd_selected_imf",
+      "nargout": 4,
+      "args": ["data", "fs", "n", "imf_index", { "const": 0.0 }, "nstd", "nr", "max_iter"],
+      "outputs": [
+        { "port": "t", "from": 0 },
+        { "port": "imf", "from": 1 },
+        { "port": "x_fs", "from": 2 },
+        { "port": "x_fr", "from": 3 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "decomp.vmd.all",
+      "func": "vmd_all_imf",
+      "nargout": 4,
+      "args": ["data", "fs", "n", { "const": 0.0 }, "alpha", "k"],
+      "outputs": [
+        { "port": "t", "from": 0 },
+        { "port": "imf", "from": 1, "split": "rows_cols", "rows": "imf_rows", "cols": "imf_cols" },
+        { "port": "freq", "from": 2, "split": "rows_cols", "rows": "freq_rows", "cols": "freq_cols" },
+        { "port": "mag", "from": 3, "split": "rows_cols", "rows": "mag_rows", "cols": "mag_cols" },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "decomp.vmd.selected",
+      "func": "vmd_selected_imf",
+      "nargout": 4,
+      "args": ["data", "fs", "n", "imf_index", { "const": 0.0 }, "alpha", "k"],
+      "outputs": [
+        { "port": "t", "from": 0 },
+        { "port": "imf", "from": 1 },
+        { "port": "x_fs", "from": 2 },
+        { "port": "x_fr", "from": 3 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "gear.fixed",
+      "func": "fixed_gear",
+      "nargout": 6,
+      "args": ["r1", "z1", "z2", "n", "d", "dd",
+               { "name": "angle", "transform": "deg2rad_if_unit_is_deg", "unit_from": "angle_unit" }],
+      "outputs": [
+        { "port": "k", "from": 0 },
+        { "port": "r2", "from": 1 },
+        { "port": "fm", "from": 2 },
+        { "port": "bpfo", "from": 3 },
+        { "port": "bpfi", "from": 4 },
+        { "port": "bfs", "from": 5 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "gear.planet",
+      "func": "planet_gear",
+      "nargout": 9,
+      "args": ["r1", "zr", "zs", "zp", "i", "n", "d", "dd",
+               { "name": "angle", "transform": "deg2rad_if_unit_is_deg", "unit_from": "angle_unit" }],
+      "outputs": [
+        { "port": "k", "from": 0 },
+        { "port": "r2", "from": 1 },
+        { "port": "fm", "from": 2 },
+        { "port": "f1", "from": 3 },
+        { "port": "f2", "from": 4 },
+        { "port": "f3", "from": 5 },
+        { "port": "bpfo", "from": 6 },
+        { "port": "bpfi", "from": 7 },
+        { "port": "bfs", "from": 8 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    },
+    {
+      "op_id": "trend.svm",
+      "func": "SVM_fun",
+      "nargout": 1,
+      "args": ["feature"],
+      "outputs": [
+        { "port": "t_sim2", "from": 0 },
+        { "port": "diagnostics", "diag": true }
+      ]
+    }
+  ]
+}

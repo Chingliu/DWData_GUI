@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "id": "org.dva.test.reserved",
+  "version": "0.2.0",
+  "abi_major": 1,
+  "abi_minor_min": 0,
+  "platform": "any",
+  "arch": "any",
+  "entry_symbol": "dva_module_entry",
+  "depends": ["org.dva.platform.runtime"],
+  "capabilities": { "note": "reserved: P2 只做语法占位，不做语义校验" },
+  "validation": { "verdict": "NOT_VALIDATED" },
+  "requirements": { "runtime": "matlab-9.9" }
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "note": "金样豁免清单（设计 §6.5.2 / §4.5）。**只允许逐用例豁免，禁止通配**；每条必须绑定 algorithm_version + criteria_version + criteria_fingerprint，任一变化自动失效（§6.5.3）。豁免不是'跳过'：脚本必须把 [EXEMPT] 行打出来，不得静默跳过（DEV-004 的教训）。expires 必须是 ISO 日期（YYYY-MM-DD），由 tools/run_golden_ci.py 与当天比较——自由文本（如'P4 结项'）无法比较，等于永不到期，会被判为非法。criteria_fingerprint 由 matlab2cpp/tools/compare.py 顶部的判据常量算出，改阈值忘了改版本串也会让豁免失效。",
+  "exemptions": [
+    {
+      "case": "emd_all__plateau_o1",
+      "op": "decomp.emd.all",
+      "algorithm_version": "m2c-0.1.0",
+      "criteria_version": "T2-2026-10-20",
+      "criteria_fingerprint": "9ed98569",
+      "reason": "EMD 在平台/突变信号上分解层数可能与 MATLAB 差 1 层（已知缺陷，设计 §15 待决 1 批准豁免）",
+      "approved_by": "项目负责人",
+      "approved_on": "2026-10-25",
+      "expires": "2026-12-31",
+      "expires_note": "原写'P4 结项'（自由文本，脚本无法比较，等于永不到期）。改为 ISO 日期后到期即硬失败；P4 结项前必须重新裁决：要么修掉层数差，要么带新证据重新批准。"
+    },
+    {
+      "case": "emd_all__plateau_o3",
+      "op": "decomp.emd.all",
+      "algorithm_version": "m2c-0.1.0",
+      "criteria_version": "T2-2026-10-20",
+      "criteria_fingerprint": "9ed98569",
+      "reason": "同上：与 o1 同一类层数差异，逐用例豁免（不用通配，避免'以后所有 plateau 都免检'）",
+      "approved_by": "项目负责人",
+      "approved_on": "2026-10-25",
+      "expires": "2026-12-31",
+      "expires_note": "同 emd_all__plateau_o1。"
+    }
+  ]
+}

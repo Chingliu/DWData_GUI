@@ -1,0 +1,17 @@
+{
+    "digest": "f95008d421ba9024be7dae0ad607e18046a2acfcfb62a09dd33b57a2a52f08f8",
+    "form": 1,
+    "kind": 13,
+    "labels": [
+        "原始",
+        "时间（抽样）",
+        "抽样"
+    ],
+    "panels": 2,
+    "series": 3,
+    "title": "LTTB 抽样对照",
+    "x_axes": [
+        "时间|s",
+        "时间|s"
+    ]
+}

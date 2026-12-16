@@ -1,0 +1,367 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/Chingliu/drivetrain-vibration-analyzer/dva/ops/catalog.schema.json",
+  "title": "DVA 算子目录（DVA-CONTRACT-OP-001）",
+  "description": "算子能力的唯一事实源 `catalog.json` 的字段定义。设计 §4.3/§4.5/§5.5.1/§6.3/§7.4/§7.8；语义解释见 docs/architecture/OPERATOR-CATALOG.md。本文件只描述**结构**（哪些字段、什么类型），不描述语义对错——语义由 REQ-ANA-* 规格与契约测试证明。tools/check_op_catalog.py 读 `definitions.op.required` 做必填校验（不引入 jsonschema 依赖，麒麟上是 Python 3.8 且无 PyYAML）。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "backends",
+    "ops"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "结构版本。不等时只禁用依赖新字段的校验，不拒绝整个目录（设计 §4.3）。"
+    },
+    "note": {
+      "type": "string",
+      "description": "给人读的说明；不参与任何判定。"
+    },
+    "backends": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "description": "本目录声明支持的 FFT 后端名（如 pocketfft / fftw）。quality.conformance 的对象键必须取自这里。"
+    },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/op"
+      },
+      "description": "算子条目。op_id 全局唯一。"
+    }
+  },
+  "definitions": {
+    "op": {
+      "type": "object",
+      "required": [
+        "op_id",
+        "title",
+        "impl",
+        "spec",
+        "params",
+        "outputs",
+        "quality",
+        "caps",
+        "limits",
+        "golden"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "op_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+          "description": "稳定算子 ID。首段是领域（spectrum/timefreq/order/decomp/filter/feature/gear/trend/display/plot/engine，封闭词表）。"
+        },
+        "title": {
+          "type": "string",
+          "description": "中文短名，用于 UI 与错误消息。"
+        },
+        "impl": {
+          "type": "string",
+          "description": "实现入口（如 m2c::bode_plot）。元 op 写 `(meta)`。"
+        },
+        "algorithm_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "算法语义版本（§4.7 的**独立字段**，不得塞进 quality.evidence 前缀）。变化必须触发全量金样重跑。非元 op 必填，元 op 不写。"
+        },
+        "spec": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^REQ-ANA-[0-9]{3}$"
+          },
+          "description": "行为规格引用；trace_specs.py 要求双向可 grep。"
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/param"
+          },
+          "description": "命名参数。参数名是与宿主之间的契约（DEV-007），必须与 include/dva/api/params.h 双向一致。"
+        },
+        "outputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/output"
+          },
+          "description": "输出序列。非元 op 的最后一个输出固定是 diagnostics（§4.5）。"
+        },
+        "quality": {
+          "$ref": "#/definitions/quality"
+        },
+        "caps": {
+          "$ref": "#/definitions/caps"
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "已知限制，人读。quality=DEGRADED/EXPERIMENTAL 或 max_samples=0 时必须有内容（§6.3/§7.8.2）。"
+        },
+        "golden": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "description": "逐用例金样 ID（禁通配）。每个 ID 必须真实存在于 m2c 的金样 manifest。"
+        }
+      }
+    },
+    "param": {
+      "type": "object",
+      "required": [
+        "name",
+        "type",
+        "required"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "f64",
+            "f64_vec",
+            "utf8"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "doc": {
+          "type": "string"
+        },
+        "default": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "gt": {
+          "type": "number",
+          "description": "开区间下界（>）。"
+        },
+        "ge": {
+          "type": "number",
+          "description": "闭区间下界（>=）。"
+        },
+        "le": {
+          "type": "number",
+          "description": "闭区间上界（<=）。"
+        },
+        "min_len": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "f64_vec 的最小元素数。"
+        },
+        "finite": {
+          "type": "boolean",
+          "description": "要求有限值（拒绝 NaN/Inf，§7.3）。"
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "required": [
+        "name",
+        "type"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "f64",
+            "f64_vec",
+            "f64_mat",
+            "utf8"
+          ]
+        },
+        "shape_class": {
+          "type": "string",
+          "enum": [
+            "static",
+            "derived",
+            "data_dependent"
+          ],
+          "description": "static=与输入无关；derived=可由输入长度算出；data_dependent=只能给上界（C 类）。矩阵输出必填（§5.5.1）。"
+        },
+        "axes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "每个维度一个轴名（T-APP-025 落地点 ②，ADR-P5-E）。词表 = include/dva/domain/Axis.h 的 AxisSpec::Kind 名，全等匹配、不认别名（domain::axis_kind_from_name 是唯一解析器）。**可选**：未声明表示「这条输出的轴还没结构化」，下游必须走 axis_spec_incomplete 降级并在 P6 显示为「轴未结构化」，不得默认成 uniform_time。声明了就必须长度等于维数（标量 1 个、矩阵每维 1 个）。"
+        },
+        "unit": {
+          "type": "string",
+          "description": "该输出的物理单位（G12 的权威来源）。`\"\"` 表示无量纲/不适用（如 _rows/_cols 的元素个数、engine.* 的状态串）。**可选但必须显式**：每个数据输出要么给 unit，要么给 unit_unknown+unit_note，由 tools/check_op_catalog.py 强制。单位是数据契约而不是绘图属性：P5 的 ResultAssembler 用它给 OutputDesc.unit 盖章，P6 只读不算。"
+        },
+        "unit_unknown": {
+          "type": "boolean",
+          "description": "`true` = 目录**明确承认**这条输出的量纲尚未确定。与「漏写 unit」不是一回事：漏写判红，unit_unknown 是显式的待办。必须同时给 unit_note。"
+        },
+        "unit_note": {
+          "type": "string",
+          "minLength": "1",
+          "description": "unit_unknown 的理由与责任人/确认时机。只在 unit_unknown=true 时有意义。"
+        },
+        "max_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "utf8 输出的容量上限；diagnostics 固定 8192。"
+        },
+        "doc": {
+          "type": "string"
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "required": [
+        "conformance",
+        "quality",
+        "evidence"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "conformance": {
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": [
+                "T0",
+                "T1",
+                "T2",
+                "T3",
+                "C1",
+                "C4"
+              ]
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "string",
+                "enum": [
+                  "T0",
+                  "T1",
+                  "T2",
+                  "T3",
+                  "C1",
+                  "C4"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "数值判据等级；按后端分别声明时用对象（键取自 backends）。元 op 为 null。"
+        },
+        "quality": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "EXACT",
+            "TOLERATED",
+            "DEGRADED",
+            "EXPERIMENTAL",
+            null
+          ],
+          "description": "对外质量声明。EXACT 只允许 T0；DEGRADED 必须配 limits（§6.3.2）。"
+        },
+        "evidence": {
+          "type": "string",
+          "pattern": "^(golden:[A-Za-z0-9_]+|status:[^\\s#]+#\\S+)$",
+          "description": "证据引用。golden:<case_id> 必须在金样 manifest 里存在且不是 FAIL。"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "caps": {
+      "type": "object",
+      "required": [
+        "cancel",
+        "cancel_granularity_ms",
+        "cancel_semantics",
+        "thread_safe",
+        "max_samples",
+        "cost_hint_ms"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "cancel": {
+          "type": "boolean"
+        },
+        "cancel_granularity_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cancel_semantics": {
+          "type": "string",
+          "enum": [
+            "cooperative",
+            "process_kill",
+            "none"
+          ]
+        },
+        "thread_safe": {
+          "type": "boolean"
+        },
+        "max_samples": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0 表示未实测上限，必须配 limits 说明（§7.8.2）。"
+        },
+        "cost_hint_ms": {
+          "type": "number",
+          "minimum": 0,
+          "description": "典型规模下单次调用的墙钟耗时量级（毫秒）。只用于 UI 预估，不是性能承诺、不是判据。语义见 OPERATOR-CATALOG.md §5。"
+        },
+        "cost_hint_basis": {
+          "type": "string",
+          "pattern": "^(estimate|measured:.+)$",
+          "description": "这个数字从哪来：`estimate` = 按复杂度估的圆整数（未实测）；`measured:<ISO 日期>:<机器>` = 实测 P50。P4 阶段全部是 estimate（审查 R12）。"
+        },
+        "fft_backends": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "pocketfft",
+              "fftw",
+              "none"
+            ]
+          },
+          "description": "该算子的输出实际依赖哪些 FFT 后端；不用 FFT 的算子写 [\"none\"]（ADR-0009 §6.8.6）。"
+        }
+      }
+    }
+  }
+}

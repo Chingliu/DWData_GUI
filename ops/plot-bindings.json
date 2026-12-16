@@ -1,0 +1,932 @@
+{
+  "schema_version": 1,
+  "note": "绘图语义的唯一事实源（ADR-0033）：哪个输出当 x/y、几个面板、矩阵行列方向、显示采样策略。**单位不在这里**——单位归 ops/catalog.json（G12），这里的 unit 只是期望值，用于与 OutputDesc.unit 交叉校验。",
+  "unit_vocabulary": {
+    "uniform_time": "s",
+    "timestamped": "s",
+    "frequency": "Hz",
+    "order": "order",
+    "rpm": "rpm",
+    "angle": "deg",
+    "none": ""
+  },
+  "bindings": [
+    {
+      "op_id": "spectrum.bode",
+      "plot_kind": "kBode",
+      "render_form": "kMultiPanelLine",
+      "claims": [
+        {
+          "output": "freq",
+          "role": "x",
+          "axis": "frequency",
+          "unit": "Hz",
+          "label": "频率"
+        },
+        {
+          "output": "mag_db",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "label": "幅值",
+          "unit": "dB"
+        },
+        {
+          "output": "phase_deg",
+          "role": "y",
+          "panel": 1,
+          "y_axis": 0,
+          "label": "相位",
+          "unit": "deg"
+        }
+      ],
+      "display": {
+        "mode": "kLttb"
+      },
+      "ignore": [
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "spectrum.envelope",
+      "plot_kind": "kEnvelope",
+      "render_form": "kLine",
+      "claims": [
+        {
+          "output": "freq",
+          "role": "x",
+          "axis": "frequency",
+          "unit": "Hz",
+          "label": "频率"
+        },
+        {
+          "output": "mag",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "label": "幅值",
+          "unit": "g"
+        }
+      ],
+      "display": {
+        "mode": "kLttb"
+      },
+      "ignore": [
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "spectrum.order.fixed",
+      "plot_kind": "kOrderSpectrum",
+      "render_form": "kLine",
+      "claims": [
+        {
+          "output": "orders",
+          "role": "x",
+          "axis": "order",
+          "unit": "order",
+          "label": "阶次"
+        },
+        {
+          "output": "amp",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "label": "幅值",
+          "unit": "g"
+        }
+      ],
+      "display": {
+        "mode": "kLttb"
+      },
+      "ignore": [
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "spectrum.order.variable",
+      "plot_kind": "kOrderSpectrum",
+      "render_form": "kLine",
+      "claims": [
+        {
+          "output": "freq",
+          "role": "x",
+          "axis": "order",
+          "unit": "order",
+          "label": "阶次"
+        },
+        {
+          "output": "amp",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "label": "幅值",
+          "unit": "g"
+        }
+      ],
+      "display": {
+        "mode": "kLttb"
+      },
+      "ignore": [
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "order.track",
+      "plot_kind": "kOrderTrack",
+      "render_form": "kMultiPanelLine",
+      "claims": [
+        {
+          "output": "t_vib",
+          "role": "x",
+          "panel": 0,
+          "axis": "uniform_time",
+          "unit": "s",
+          "label": "时间"
+        },
+        {
+          "output": "x",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "label": "振动",
+          "unit": "g"
+        },
+        {
+          "output": "t_theta",
+          "role": "x",
+          "panel": 1,
+          "axis": "uniform_time",
+          "unit": "s",
+          "label": "时间"
+        },
+        {
+          "output": "x_theta",
+          "role": "y",
+          "panel": 1,
+          "y_axis": 0,
+          "label": "角度域振动",
+          "unit": "g"
+        },
+        {
+          "output": "rpm_track",
+          "role": "x",
+          "panel": 2,
+          "axis": "rpm",
+          "unit": "rpm",
+          "label": "转速"
+        },
+        {
+          "output": "amp_track",
+          "role": "y",
+          "panel": 2,
+          "y_axis": 0,
+          "label": "幅值",
+          "unit": "g"
+        },
+        {
+          "output": "rpm_track",
+          "role": "x",
+          "panel": 3,
+          "axis": "rpm",
+          "unit": "rpm",
+          "label": "转速"
+        },
+        {
+          "output": "angle_y",
+          "role": "y",
+          "panel": 3,
+          "y_axis": 0,
+          "label": "相位",
+          "unit": "deg"
+        },
+        {
+          "output": "t_vib",
+          "role": "x",
+          "panel": 4,
+          "axis": "uniform_time",
+          "unit": "s",
+          "label": "时间"
+        },
+        {
+          "output": "rpm_new",
+          "role": "y",
+          "panel": 4,
+          "y_axis": 0,
+          "label": "转速",
+          "unit": "rpm"
+        }
+      ],
+      "display": {
+        "mode": "kMinMaxBucket"
+      },
+      "ignore": [
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "timefreq.order_rpm",
+      "plot_kind": "kOrderRpm",
+      "render_form": "kHeatmap",
+      "claims": [
+        {
+          "output": "rpm_x",
+          "role": "x_axis_values",
+          "axis": "rpm",
+          "unit": "rpm",
+          "label": "转速"
+        },
+        {
+          "output": "orders_y",
+          "role": "y_axis_values",
+          "axis": "order",
+          "unit": "order",
+          "label": "阶次"
+        }
+      ],
+      "matrix": {
+        "values": "mag",
+        "rows": "mag_rows",
+        "cols": "mag_cols",
+        "row_axis": "order",
+        "col_axis": "rpm"
+      },
+      "display": {
+        "mode": "kFull"
+      },
+      "ignore": [
+        "mag_rows",
+        "mag_cols",
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "timefreq.order_rpm.variable",
+      "plot_kind": "kOrderRpm",
+      "render_form": "kHeatmap",
+      "claims": [
+        {
+          "output": "x",
+          "role": "x_axis_values",
+          "axis": "rpm",
+          "unit": "rpm",
+          "label": "转速"
+        },
+        {
+          "output": "y",
+          "role": "y_axis_values",
+          "axis": "order",
+          "unit": "order",
+          "label": "阶次"
+        }
+      ],
+      "matrix": {
+        "values": "z",
+        "rows": "z_rows",
+        "cols": "z_cols",
+        "row_axis": "order",
+        "col_axis": "rpm"
+      },
+      "display": {
+        "mode": "kFull"
+      },
+      "ignore": [
+        "z_rows",
+        "z_cols",
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "timefreq.freq_rpm",
+      "plot_kind": "kFreqRpm",
+      "render_form": "kHeatmap",
+      "claims": [
+        {
+          "output": "rpm_x",
+          "role": "x_axis_values",
+          "axis": "rpm",
+          "unit": "rpm",
+          "label": "转速"
+        },
+        {
+          "output": "freq_y",
+          "role": "y_axis_values",
+          "axis": "frequency",
+          "unit": "Hz",
+          "label": "频率"
+        }
+      ],
+      "matrix": {
+        "values": "mag",
+        "rows": "mag_rows",
+        "cols": "mag_cols",
+        "row_axis": "frequency",
+        "col_axis": "rpm"
+      },
+      "display": {
+        "mode": "kFull"
+      },
+      "ignore": [
+        "mag_rows",
+        "mag_cols",
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "timefreq.freq_rpm.variable",
+      "plot_kind": "kFreqRpm",
+      "render_form": "kHeatmap",
+      "claims": [
+        {
+          "output": "x",
+          "role": "x_axis_values",
+          "axis": "rpm",
+          "unit": "rpm",
+          "label": "转速"
+        },
+        {
+          "output": "y",
+          "role": "y_axis_values",
+          "axis": "frequency",
+          "unit": "Hz",
+          "label": "频率"
+        }
+      ],
+      "matrix": {
+        "values": "z",
+        "rows": "z_rows",
+        "cols": "z_cols",
+        "row_axis": "frequency",
+        "col_axis": "rpm"
+      },
+      "display": {
+        "mode": "kFull"
+      },
+      "ignore": [
+        "z_rows",
+        "z_cols",
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "timefreq.freq_time",
+      "plot_kind": "kFreqTime",
+      "render_form": "kHeatmap",
+      "claims": [
+        {
+          "output": "t",
+          "role": "x_axis_values",
+          "axis": "uniform_time",
+          "unit": "s",
+          "label": "时间"
+        },
+        {
+          "output": "f",
+          "role": "y_axis_values",
+          "axis": "frequency",
+          "unit": "Hz",
+          "label": "频率"
+        }
+      ],
+      "matrix": {
+        "values": "s",
+        "rows": "s_rows",
+        "cols": "s_cols",
+        "row_axis": "frequency",
+        "col_axis": "uniform_time"
+      },
+      "display": {
+        "mode": "kFull"
+      },
+      "ignore": [
+        "s_rows",
+        "s_cols",
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "timefreq.waterfall",
+      "plot_kind": "kWaterfall",
+      "render_form": "kHeatmap",
+      "claims": [
+        {
+          "output": "t",
+          "role": "x_axis_values",
+          "axis": "uniform_time",
+          "unit": "s",
+          "label": "时间"
+        },
+        {
+          "output": "f",
+          "role": "y_axis_values",
+          "axis": "frequency",
+          "unit": "Hz",
+          "label": "频率"
+        },
+        {
+          "output": "amp_at_fs",
+          "role": "marker",
+          "label": "切面（降级为标记，Q6）"
+        }
+      ],
+      "matrix": {
+        "values": "amp",
+        "rows": "amp_rows",
+        "cols": "amp_cols",
+        "row_axis": "frequency",
+        "col_axis": "uniform_time"
+      },
+      "display": {
+        "mode": "kFull"
+      },
+      "ignore": [
+        "amp_rows",
+        "amp_cols",
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "plot.polar",
+      "plot_kind": "kPolar",
+      "render_form": "kPolar",
+      "claims": [
+        {
+          "output": "phases",
+          "role": "x",
+          "axis": "angle",
+          "unit": "deg",
+          "label": "角度"
+        },
+        {
+          "output": "f_r",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "label": "半径"
+        }
+      ],
+      "display": {
+        "mode": "kFull"
+      },
+      "ignore": [
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "plot.orbit",
+      "plot_kind": "kOrbit",
+      "render_form": "kParametric",
+      "claims": [
+        {
+          "output": "xo",
+          "role": "x",
+          "axis": "none",
+          "unit": "",
+          "label": "X"
+        },
+        {
+          "output": "yo",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "label": "Y"
+        }
+      ],
+      "display": {
+        "mode": "kFull"
+      },
+      "ignore": [
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "decomp.emd.all",
+      "plot_kind": "kDecomposition",
+      "render_form": "kMultiPanelLine",
+      "claims": [
+        {
+          "output": "t",
+          "role": "x",
+          "axis": "uniform_time",
+          "unit": "s",
+          "label": "时间"
+        },
+        {
+          "output": "imf",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "label": "分量",
+          "unit": "g",
+          "expand": "rows"
+        },
+        {
+          "output": "freq",
+          "role": "x",
+          "panel": 1,
+          "axis": "frequency",
+          "unit": "Hz",
+          "label": "频率"
+        },
+        {
+          "output": "mag",
+          "role": "y",
+          "panel": 1,
+          "y_axis": 0,
+          "label": "幅值",
+          "unit": "g",
+          "expand": "rows"
+        }
+      ],
+      "display": {
+        "mode": "kMinMaxBucket"
+      },
+      "ignore": [
+        "imf_rows",
+        "imf_cols",
+        "freq_rows",
+        "freq_cols",
+        "mag_rows",
+        "mag_cols",
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "decomp.eemd.all",
+      "plot_kind": "kDecomposition",
+      "render_form": "kMultiPanelLine",
+      "claims": [
+        {
+          "output": "t",
+          "role": "x",
+          "axis": "uniform_time",
+          "unit": "s",
+          "label": "时间"
+        },
+        {
+          "output": "imf",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "label": "分量",
+          "unit": "g",
+          "expand": "rows"
+        },
+        {
+          "output": "freq",
+          "role": "x",
+          "panel": 1,
+          "axis": "frequency",
+          "unit": "Hz",
+          "label": "频率"
+        },
+        {
+          "output": "mag",
+          "role": "y",
+          "panel": 1,
+          "y_axis": 0,
+          "label": "幅值",
+          "unit": "g",
+          "expand": "rows"
+        }
+      ],
+      "display": {
+        "mode": "kMinMaxBucket"
+      },
+      "ignore": [
+        "imf_rows",
+        "imf_cols",
+        "freq_rows",
+        "freq_cols",
+        "mag_rows",
+        "mag_cols",
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "decomp.vmd.all",
+      "plot_kind": "kDecomposition",
+      "render_form": "kMultiPanelLine",
+      "claims": [
+        {
+          "output": "t",
+          "role": "x",
+          "axis": "uniform_time",
+          "unit": "s",
+          "label": "时间"
+        },
+        {
+          "output": "imf",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "label": "分量",
+          "unit": "g",
+          "expand": "rows"
+        },
+        {
+          "output": "freq",
+          "role": "x",
+          "panel": 1,
+          "axis": "frequency",
+          "unit": "Hz",
+          "label": "频率"
+        },
+        {
+          "output": "mag",
+          "role": "y",
+          "panel": 1,
+          "y_axis": 0,
+          "label": "幅值",
+          "unit": "g",
+          "expand": "rows"
+        }
+      ],
+      "display": {
+        "mode": "kMinMaxBucket"
+      },
+      "ignore": [
+        "imf_rows",
+        "imf_cols",
+        "freq_rows",
+        "freq_cols",
+        "mag_rows",
+        "mag_cols",
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "decomp.emd.selected",
+      "plot_kind": "kDecomposition",
+      "render_form": "kMultiPanelLine",
+      "claims": [
+        {
+          "output": "t",
+          "role": "x",
+          "axis": "uniform_time",
+          "unit": "s",
+          "label": "时间"
+        },
+        {
+          "output": "imf",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "label": "分量",
+          "unit": "g"
+        },
+        {
+          "output": "x_fs",
+          "role": "y",
+          "panel": 1,
+          "y_axis": 0,
+          "label": "频率",
+          "unit": "Hz"
+        },
+        {
+          "output": "x_fr",
+          "role": "y",
+          "panel": 1,
+          "y_axis": 0,
+          "label": "幅值",
+          "unit": "g"
+        }
+      ],
+      "display": {
+        "mode": "kMinMaxBucket"
+      },
+      "ignore": [
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "decomp.eemd.selected",
+      "plot_kind": "kDecomposition",
+      "render_form": "kMultiPanelLine",
+      "claims": [
+        {
+          "output": "t",
+          "role": "x",
+          "axis": "uniform_time",
+          "unit": "s",
+          "label": "时间"
+        },
+        {
+          "output": "imf",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "label": "分量",
+          "unit": "g"
+        },
+        {
+          "output": "x_fs",
+          "role": "y",
+          "panel": 1,
+          "y_axis": 0,
+          "label": "频率",
+          "unit": "Hz"
+        },
+        {
+          "output": "x_fr",
+          "role": "y",
+          "panel": 1,
+          "y_axis": 0,
+          "label": "幅值",
+          "unit": "g"
+        }
+      ],
+      "display": {
+        "mode": "kMinMaxBucket"
+      },
+      "ignore": [
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "decomp.vmd.selected",
+      "plot_kind": "kDecomposition",
+      "render_form": "kMultiPanelLine",
+      "claims": [
+        {
+          "output": "t",
+          "role": "x",
+          "axis": "uniform_time",
+          "unit": "s",
+          "label": "时间"
+        },
+        {
+          "output": "imf",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "label": "分量",
+          "unit": "g"
+        },
+        {
+          "output": "x_fs",
+          "role": "y",
+          "panel": 1,
+          "y_axis": 0,
+          "label": "频率",
+          "unit": "Hz"
+        },
+        {
+          "output": "x_fr",
+          "role": "y",
+          "panel": 1,
+          "y_axis": 0,
+          "label": "幅值",
+          "unit": "g"
+        }
+      ],
+      "display": {
+        "mode": "kMinMaxBucket"
+      },
+      "ignore": [
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "filter.morphology",
+      "plot_kind": "kMorphology",
+      "render_form": "kMultiPanelLine",
+      "claims": [
+        {
+          "output": "t",
+          "role": "x",
+          "axis": "uniform_time",
+          "unit": "s",
+          "label": "时间"
+        },
+        {
+          "output": "denoised",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "label": "降噪后",
+          "unit": "g"
+        },
+        {
+          "output": "x_fs",
+          "role": "x",
+          "panel": 1,
+          "axis": "frequency",
+          "unit": "Hz",
+          "label": "频率"
+        },
+        {
+          "output": "x_fr",
+          "role": "y",
+          "panel": 1,
+          "y_axis": 0,
+          "label": "幅值",
+          "unit": "g"
+        }
+      ],
+      "display": {
+        "mode": "kMinMaxBucket"
+      },
+      "ignore": [
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "display.lttb",
+      "plot_kind": "kLttb",
+      "render_form": "kMultiPanelLine",
+      "claims": [
+        {
+          "output": "t",
+          "role": "x",
+          "axis": "uniform_time",
+          "unit": "s",
+          "label": "时间"
+        },
+        {
+          "output": "d",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "label": "原始",
+          "unit": "g"
+        },
+        {
+          "output": "t_sampled",
+          "role": "x",
+          "panel": 1,
+          "axis": "uniform_time",
+          "unit": "s",
+          "label": "时间"
+        },
+        {
+          "output": "sampled",
+          "role": "y",
+          "panel": 1,
+          "y_axis": 0,
+          "label": "抽样",
+          "unit": "g"
+        }
+      ],
+      "display": {
+        "mode": "kMinMaxBucket"
+      },
+      "ignore": [
+        "diagnostics"
+      ]
+    },
+    {
+      "op_id": "feature.analysis",
+      "plot_kind": "kFeature",
+      "render_form": "kMultiPanelLine",
+      "claims": [
+        {
+          "output": "time_trends",
+          "role": "x",
+          "axis": "uniform_time",
+          "unit": "s",
+          "label": "时间"
+        },
+        {
+          "output": "feature_trends",
+          "role": "y",
+          "panel": 0,
+          "y_axis": 0,
+          "unit": "-",
+          "label": "特征趋势",
+          "expand": "rows"
+        }
+      ],
+      "display": {
+        "mode": "kMinMaxBucket"
+      },
+      "spec_split": "per_panel",
+      "ignore": [
+        "time_series",
+        "feature",
+        "diagnostics"
+      ]
+    }
+  ],
+  "channel_bindings": [
+    {
+      "plot_kind": "kTimeSeries",
+      "render_form": "kLine",
+      "source": "channel",
+      "x_from": "channel.axis",
+      "y_unit_from": "channel.unit",
+      "display": {
+        "mode": "kMinMaxBucket"
+      },
+      "note": "源信号图（Q7）：没有 op_id，单位取 Channel.unit，追溯用 PlotTrace::channel_ref"
+    }
+  ],
+  "no_plot": [
+    "engine.catalog",
+    "engine.plan",
+    "engine.configure",
+    "gear.fixed",
+    "gear.planet",
+    "trend.svm"
+  ]
+}

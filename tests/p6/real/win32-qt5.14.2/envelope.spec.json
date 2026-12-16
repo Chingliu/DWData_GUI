@@ -1,0 +1,14 @@
+{
+    "digest": "3106f88cc6900bd0d51647e57b51dd266827b2b26a28d02132c44c9fd9667374",
+    "form": 0,
+    "kind": 2,
+    "labels": [
+        "幅值"
+    ],
+    "panels": 1,
+    "series": 1,
+    "title": "包络谱",
+    "x_axes": [
+        "频率|Hz"
+    ]
+}
